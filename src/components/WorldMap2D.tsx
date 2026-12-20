@@ -40,6 +40,7 @@ const ASSET_URLS = {
   emblems: "/assets/map/sprites-emblems.png",
   catTabby: "/assets/map/prop-cat-tabby.png",
   catBlack: "/assets/map/prop-cat-black.png",
+  catGrayTabby: "/assets/map/prop-cat-gray-tabby.png",
 } as const;
 
 type AssetKey = keyof typeof ASSET_URLS;
@@ -321,50 +322,67 @@ export function WorldMap2D({
       positionedVisitors.push({ visitor, x: vx, y: vy, w: vw, h: vh });
     });
 
-    // 2c. Gatinhos em pixel art pelo trajeto (rajadinho + preto) — somente no tema de personagem feminino
+    // 2c. Gatinhos em pixel art pelo trajeto (rajadinho, preto e rajado cinza) — somente no tema feminino
     if (userAvatar === "female") {
-      const catH = isMobile ? 38 : 46;
+      const catH = isMobile ? 42 : 52;
       const wp0 = waypoints[0] ?? { x: w * 0.45, y: 120 };
       const wp1 = waypoints[1] ?? { x: wp0.x + 20, y: wp0.y + 120 };
       const wp2 = waypoints[2] ?? { x: wp1.x - 16, y: wp1.y + 120 };
+      const wp3 = waypoints[3] ?? { x: wp2.x + 18, y: wp2.y + 120 };
 
-      // Gato rajadinho acompanhando o início/meio da estrada
+      // 1) Gato rajadinho laranja acompanhando o início da estrada
       const tabbyX = isMobile
         ? Math.min(w - 46, Math.round((wp0.x + wp1.x) * 0.5) + 60)
-        : Math.max(96, Math.round((wp0.x + wp1.x) * 0.5) - 78);
-      const tabbyY = Math.round((wp0.y + wp1.y) * 0.5) + 12;
-      const tabbyW = Math.round(catH * (101 / 140));
+        : Math.max(96, Math.round((wp0.x + wp1.x) * 0.5) - 82);
+      const tabbyY = Math.round((wp0.y + wp1.y) * 0.5) + 14;
       props.push({
         key: "catTabby",
         x: tabbyX,
         y: tabbyY,
-        w: tabbyW,
+        w: Math.round(catH * (158 / 220)),
         h: catH,
-        shadowRx: isMobile ? 14 : 17,
-        shadowRy: 5,
+        shadowRx: isMobile ? 15 : 19,
+        shadowRy: 6,
         flipX: isMobile,
         bobPhase: 0.7,
       });
       catSpots.push({ x: tabbyX, y: tabbyY });
 
-      // Gato preto acompanhando o trecho seguinte da estrada (sem sobrepor o poste de lampião)
+      // 2) Gato preto acompanhando o trecho seguinte (livre do poste de lampião)
       const blackX = isMobile
-        ? Math.max(46, Math.round((wp1.x + wp2.x) * 0.5) - 72)
-        : Math.max(96, Math.round((wp1.x + wp2.x) * 0.5) - 114);
-      const blackY = Math.round((wp1.y + wp2.y) * 0.5) + (isMobile ? 28 : 24);
-      const blackW = Math.round(catH * (109 / 140));
+        ? Math.max(44, Math.round((wp1.x + wp2.x) * 0.5) - 106)
+        : Math.max(96, Math.round((wp1.x + wp2.x) * 0.5) - 156);
+      const blackY = Math.round((wp1.y + wp2.y) * 0.5) + (isMobile ? 22 : 24);
       props.push({
         key: "catBlack",
         x: blackX,
         y: blackY,
-        w: blackW,
+        w: Math.round(catH * (171 / 220)),
         h: catH,
-        shadowRx: isMobile ? 14 : 17,
-        shadowRy: 5,
+        shadowRx: isMobile ? 15 : 19,
+        shadowRy: 6,
         flipX: !isMobile,
         bobPhase: 2.3,
       });
       catSpots.push({ x: blackX, y: blackY });
+
+      // 3) Gato rajado cinza acompanhando o trecho médio da estrada
+      const grayX = isMobile
+        ? Math.min(w - 46, Math.round((wp2.x + wp3.x) * 0.5) + 62)
+        : Math.max(96, Math.round((wp2.x + wp3.x) * 0.5) - 96);
+      const grayY = Math.round((wp2.y + wp3.y) * 0.5) + (isMobile ? 22 : 18);
+      props.push({
+        key: "catGrayTabby",
+        x: grayX,
+        y: grayY,
+        w: Math.round(catH * (164 / 220)),
+        h: catH,
+        shadowRx: isMobile ? 15 : 19,
+        shadowRy: 6,
+        flipX: isMobile,
+        bobPhase: 3.9,
+      });
+      catSpots.push({ x: grayX, y: grayY });
     }
 
     // Placa + caixote perto do acampamento
@@ -570,11 +588,16 @@ export function WorldMap2D({
 
       const w = snap.worldWidth;
       const h = snap.worldHeight;
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
+      const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+      const targetW = Math.round(w * dpr);
+      const targetH = Math.round(h * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
       }
-      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
 
       // 1. TILESET DE CHÃO
       const meadowPat = getTilePattern(ctx, "meadow", assets.grassMeadow, 160);
@@ -647,6 +670,8 @@ export function WorldMap2D({
 
       // 4. MOEDAS DE OURO PIXELADAS GIRANDO NA ESTRADA
       if (assets.emblems) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
         const coinFrame = Math.floor(tick / 9) % 4;
         snap.sceneLayout.coins.forEach((coin, idx) => {
           const bob = Math.sin(tick * 0.08 + idx * 1.7) * 2.5;
@@ -667,9 +692,12 @@ export function WorldMap2D({
             22,
           );
         });
+        ctx.restore();
       }
 
-      // 5. PROPS Y-SORTED (incluindo personagem principal + visitantes da fogueira)
+      // 5. PROPS Y-SORTED (incluindo personagem principal, gatinhos e visitantes da fogueira)
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       for (const prop of snap.sceneLayout.props) {
         const img = assets[prop.key];
         if (!img) continue;
@@ -687,7 +715,8 @@ export function WorldMap2D({
           prop.key === "coderAvatar" ||
           prop.key === "coderAvatarFemale" ||
           prop.key === "catTabby" ||
-          prop.key === "catBlack"
+          prop.key === "catBlack" ||
+          prop.key === "catGrayTabby"
         ) {
           dy = Math.sin(tick * 0.07 + (prop.bobPhase ?? 0)) * 1.1;
         } else if (prop.key === "campfire") {
@@ -760,6 +789,8 @@ export function WorldMap2D({
         ctx.fill();
 
         if (assets.emblems) {
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
           const baseIdx = completed ? 1 : isSelected || isActiveStop ? 0 : unlocked ? 2 : 3;
           ctx.drawImage(
             assets.emblems,
@@ -772,16 +803,17 @@ export function WorldMap2D({
             medSize,
             medSize,
           );
+          ctx.restore();
         }
       });
 
-      // 7. ILUMINAÇÃO AMBIENTE
+      // 7. ILUMINAÇÃO AMBIENTE (suave para manter as cores dos sprites pixel-art vivas)
       const scene = snap.resolvedScene;
       if (scene === "sunset") {
-        ctx.fillStyle = "rgba(217, 119, 6, 0.16)";
+        ctx.fillStyle = "rgba(217, 119, 6, 0.11)";
         ctx.fillRect(0, 0, w, h);
       } else if (scene === "night") {
-        ctx.fillStyle = "rgba(10, 18, 34, 0.46)";
+        ctx.fillStyle = "rgba(12, 22, 44, 0.28)";
         ctx.fillRect(0, 0, w, h);
       }
 
@@ -858,17 +890,17 @@ export function WorldMap2D({
       }
       ctx.restore();
 
-      // 8. VINHETA QUENTE NAS BORDAS
+      // 8. VINHETA QUENTE SUAVE NAS BORDAS
       const vig = ctx.createRadialGradient(
         w * 0.5,
         h * 0.5,
-        Math.min(w, h) * 0.34,
+        Math.min(w, h) * 0.38,
         w * 0.5,
         h * 0.5,
-        Math.max(w, h) * 0.76,
+        Math.max(w, h) * 0.8,
       );
       vig.addColorStop(0, "rgba(0, 0, 0, 0)");
-      vig.addColorStop(1, "rgba(12, 9, 6, 0.52)");
+      vig.addColorStop(1, "rgba(12, 9, 6, 0.34)");
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, w, h);
 

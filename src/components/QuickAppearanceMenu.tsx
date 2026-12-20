@@ -171,7 +171,7 @@ export function QuickAppearanceMenu({
               </div>
               {isFemale && (
                 <p className="text-[10px] text-emerald-300 leading-snug">
-                  Gatinhos rajadinho e preto ativados pelo trajeto!
+                  Gatinhos rajadinho, preto e rajado cinza ativados pelo trajeto!
                 </p>
               )}
             </div>
