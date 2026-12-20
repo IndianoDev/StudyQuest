@@ -362,7 +362,7 @@ export function MapQuestDock({
               type="button"
               onClick={() => setDetailsOpen((v) => !v)}
               aria-expanded={detailsOpen}
-              aria-label={`Expandir detalhes da aula ${focusedEntry.lesson.title}`}
+              title={detailsOpen ? "Recolher detalhes da aula" : "Expandir detalhes da aula e lista da parada"}
               className="min-w-0 flex-1 flex items-center gap-2 text-left cursor-pointer py-1 rounded-xl hover:bg-white/5 transition px-1 -mx-1"
             >
               {(() => {
