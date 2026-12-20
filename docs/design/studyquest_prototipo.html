@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyQuest — Estudo Visual & Protótipo Interativo</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .pixel-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.08); }
+    }
+    .float-toast {
+      animation: floatUp 1.4s ease-out forwards;
+    }
+    @keyframes slideDownPush {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .push-anim {
+      animation: slideDownPush 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5 select-none">
+
+  <!-- Top Controls: Estudo de Design Banner + Mobile/Desktop Switcher + Push Test -->
+  <div class="max-w-4xl mx-auto space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-base font-bold tracking-tight">⚔️ StudyQuest</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">
+            Protótipo Interativo · Cozy Modern 2D
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Teste o loop completo: conclua aulas no mapa 2D, ganhe XP + Ouro e troque por recompensas reais na Taverna.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnSimulatePush" onclick="triggerPushNotification()"
+          class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:opacity-90 transition flex items-center gap-1.5 font-medium cursor-pointer">
+          <span>🔔</span> Testar Push Celular
+        </button>
+        <div class="flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs">
+          <button id="viewDesktopBtn" onclick="setViewportMode('desktop')"
+            class="px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer">
+            💻 Web
+          </button>
+          <button id="viewMobileBtn" onclick="setViewportMode('mobile')"
+            class="px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] transition cursor-pointer">
+            📱 Celular
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- App Viewport Wrapper (switches between full width Web and 380px Mobile PWA Frame) -->
+    <div id="viewportShell" class="mx-auto transition-all duration-300 w-full">
+
+      <!-- Simulated Mobile Push Notification Banner -->
+      <div id="pushContainer" class="hidden mb-3"></div>
+
+      <!-- HUD Superior Moderno (Nível, Barra de XP, Ouro, Streak/Escudo) -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 shadow-sm mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Avatar + Level + XP -->
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="w-11 h-11 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-center shrink-0 relative">
+              <canvas id="avatarMiniCanvas" width="32" height="32" class="w-8 h-8 pixel-canvas"></canvas>
+              <span id="levelBadge" class="absolute -bottom-1.5 -right-1.5 text-xs font-bold px-1.5 py-0.2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] shadow">
+                Nv.4
+              </span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold truncate">Juan · Aprendiz FullCycle</span>
+                <span id="xpText" class="text-xs font-mono text-[var(--muted-foreground)]">140 / 200 XP</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden mt-1.5 border border-[var(--card-border)]">
+                <div id="xpBarFill" class="h-full rounded-full transition-all duration-500"
+                  style="width: 70%; background: linear-gradient(90deg, #10b981, #34d399);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Economia & Ofensiva -->
+          <div class="flex items-center gap-2 shrink-0">
+            <div id="streakPill" class="px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--card-border)] flex items-center gap-1.5 text-xs font-semibold" title="Dias seguidos estudando">
+              <span id="streakIcon">🔥</span>
+              <span id="streakText">7 dias</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--card-border)] flex items-center gap-1.5 text-xs font-bold">
+              <span>🪙</span>
+              <span id="goldText" class="font-mono text-amber-500">180</span>
+              <span class="text-[var(--muted-foreground)] font-normal">Ouro</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 mb-3">
+        <button onclick="switchTab('map')" id="tab-map"
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer flex items-center gap-1.5">
+          🗺️ Vale da Trilha (2D)
+        </button>
+        <button onclick="switchTab('shop')" id="tab-shop"
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] transition cursor-pointer flex items-center gap-1.5">
+          🏡 Taverna (Loja)
+        </button>
+        <button onclick="switchTab('bag')" id="tab-bag"
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] transition cursor-pointer flex items-center gap-1.5">
+          🎟️ Meus Tickets <span id="ticketCountBadge" class="px-1.5 py-0.2 rounded-full bg-[var(--secondary)] text-[var(--foreground)] text-xs">1</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: MAPA 2D + MISSÃO SELECIONADA -->
+      <div id="panel-map" class="space-y-3">
+        <!-- 2D Stardew-Inspired Cozy Overworld Canvas Card -->
+        <div class="relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shadow-sm">
+          <!-- Top floating overlay inside map -->
+          <div class="absolute top-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between pointer-events-none">
+            <div class="px-2.5 py-1 rounded-lg bg-black/55 text-white backdrop-blur-md text-xs font-medium flex items-center gap-1.5 pointer-events-auto">
+              <span id="worldTimeIcon">🌿</span>
+              <span id="worldRegionTitle">Vale da Arquitetura · Trilha Base FullCycle</span>
+            </div>
+            <button onclick="cycleTimeOfDay()" class="px-2.5 py-1 rounded-lg bg-black/55 text-white backdrop-blur-md text-xs font-medium hover:bg-black/70 transition pointer-events-auto cursor-pointer">
+              🌤️ Clima 2D
+            </button>
+          </div>
+
+          <!-- Floating reward particles container -->
+          <div id="floatingRewards" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+          <canvas id="worldCanvas" width="760" height="270" class="w-full h-auto block cursor-pointer"></canvas>
+
+          <div class="px-3 py-2 bg-[var(--card)] border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <span>💡 Clique nas paradas da estrada 2D para inspecionar cada módulo (Udemy / DIO).</span>
+            <span id="restModeBanner" class="hidden text-emerald-500 font-semibold">🛡️ Modo Dia Livre Ativo: Fogueira protegida!</span>
+          </div>
+        </div>
+
+        <!-- Active Node Detail & Lessons Card -->
+        <div id="questDetailCard" class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 shadow-sm space-y-3">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- TAB 2: TAVERNA DO DESCANSO (LOJA DE RECOMPENSAS REAIS) -->
+      <div id="panel-shop" class="hidden space-y-3">
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--card-border)]">
+            <div>
+              <h3 class="text-sm font-bold flex items-center gap-1.5">🏡 Taverna do Descanso · Recompensas da Vida Real</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                Gaste seu <strong>Ouro</strong> suado sem nunca perder seu <strong>XP / Nível</strong> conquistado!
+              </p>
+            </div>
+            <button onclick="toggleNewRewardForm()" class="text-xs px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] font-medium hover:opacity-90 cursor-pointer">
+              + Novo Prêmio
+            </button>
+          </div>
+
+          <!-- Add Custom Reward Form -->
+          <div id="newRewardForm" class="hidden my-3 p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-2.5">
+            <div class="text-xs font-semibold">Criar Recompensa Personalizada</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="customRewardTitle" type="text" placeholder="Ex: Comprar um Livro / Mangá"
+                class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] sm:col-span-2" />
+              <input id="customRewardCost" type="number" placeholder="Custo (ex: 250)" value="220" min="10"
+                class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+            </div>
+            <div class="flex justify-end gap-2">
+              <button onclick="toggleNewRewardForm()" class="text-xs px-2.5 py-1 rounded-lg text-[var(--muted-foreground)] cursor-pointer">Cancelar</button>
+              <button onclick="addCustomReward()" class="text-xs px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Salvar na Loja</button>
+            </div>
+          </div>
+
+          <!-- Shop Grid -->
+          <div id="shopGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: INVENTÁRIO / MEUS TICKETS -->
+      <div id="panel-bag" class="hidden space-y-3">
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold">🎟️ Mochila de Recompensas (Tickets Resgatados)</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Compre na loja quando tiver Ouro e ative o ticket no dia em que quiser aproveitar!
+            </p>
+          </div>
+          <div id="ticketsList" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // --- STATE ---
+    const state = {
+      level: 4,
+      xp: 140,
+      xpNext: 200,
+      gold: 180,
+      streak: 7,
+      restShieldActive: false,
+      viewport: 'desktop',
+      timeOfDay: 0, // 0: Dia Ensolarado, 1: Entardecer Dourado, 2: Noite com Vaga-lumes
+      selectedNodeId: 2,
+      animTick: 0,
+      avatarPos: { x: 255, y: 158, targetX: 255, targetY: 158 },
+      nodes: [
+        {
+          id: 1,
+          title: "Vila dos Containers",
+          topic: "Docker & Docker Compose",
+          platform: "Udemy",
+          x: 105, y: 185,
+          lessons: [
+            { id: "1a", title: "Imagens, Containers e Volumes na prática", xp: 40, gold: 30, done: true },
+            { id: "1b", title: "Redes Docker e Multi-stage Builds", xp: 50, gold: 35, done: true },
+            { id: "1c", title: "Desafio Boss: Subindo App + Postgres via Compose", xp: 80, gold: 60, done: true }
+          ]
+        },
+        {
+          id: 2,
+          title: "Bosque Clean Arch",
+          topic: "SOLID & Clean Architecture",
+          platform: "Udemy",
+          x: 265, y: 150,
+          lessons: [
+            { id: "2a", title: "Entidades, Casos de Uso e Regra de Dependência", xp: 50, gold: 40, done: true },
+            { id: "2b", title: "Adapters, Controllers e Presenters desacoplados", xp: 60, gold: 45, done: false },
+            { id: "2c", title: "Desafio Prático: Refatorando API para Clean Arch", xp: 90, gold: 70, done: false }
+          ]
+        },
+        {
+          id: 3,
+          title: "Ponte do Domínio",
+          topic: "DDD — Modelagem Tática & Estratégica",
+          platform: "DIO",
+          x: 430, y: 188,
+          lessons: [
+            { id: "3a", title: "Bounded Contexts e Linguagem Ubíqua", xp: 55, gold: 40, done: false },
+            { id: "3b", title: "Aggregates, Value Objects e Domain Events", xp: 65, gold: 50, done: false }
+          ]
+        },
+        {
+          id: 4,
+          title: "Moinho de Eventos",
+          topic: "Mensageria com RabbitMQ & Kafka",
+          platform: "Udemy",
+          x: 575, y: 132,
+          lessons: [
+            { id: "4a", title: "Filas, Exchanges e Dead Letter Queues", xp: 60, gold: 45, done: false },
+            { id: "4b", title: "Event-Driven Microservices com Apache Kafka", xp: 80, gold: 65, done: false }
+          ]
+        },
+        {
+          id: 5,
+          title: "Castelo Cloud Native",
+          topic: "Kubernetes, CI/CD & Observabilidade",
+          platform: "DIO",
+          x: 685, y: 165,
+          lessons: [
+            { id: "5a", title: "Pods, Deployments, Services e Ingress", xp: 75, gold: 55, done: false },
+            { id: "5b", title: "Boss Final: Deploy Automatizado + Prometheus/Grafana", xp: 120, gold: 100, done: false }
+          ]
+        }
+      ],
+      shopItems: [
+        {
+          id: "rest_day",
+          icon: "🛋️",
+          spriteType: "hammock",
+          title: "Passe de Dia Livre",
+          desc: "1 dia inteiro de descanso sem culpa. Ativa Escudo na Fogueira (não perde ofensiva e pausa cobranças).",
+          cost: 220,
+          special: "shield"
+        },
+        {
+          id: "burger",
+          icon: "🍔",
+          spriteType: "burger",
+          title: "Pedir um Lanche Especial",
+          desc: "Vale delivery liberado (hambúrguer artesanal, pizza ou açaí) para comemorar seus estudos!",
+          cost: 180,
+          special: "normal"
+        },
+        {
+          id: "movie",
+          icon: "🍿",
+          spriteType: "movie",
+          title: "Sessão Filme ou Série",
+          desc: "Noite de cinema em casa ou maratona de episódios totalmente merecida.",
+          cost: 130,
+          special: "normal"
+        },
+        {
+          id: "game",
+          icon: "🎮",
+          spriteType: "gamepad",
+          title: "2h de Gameplay Livre",
+          desc: "Hora de jogar Stardew Valley ou seu jogo favorito com a mente tranquila.",
+          cost: 100,
+          special: "normal"
+        }
+      ],
+      tickets: [
+        {
+          uid: "t1",
+          icon: "🍿",
+          title: "Sessão Filme ou Série",
+          date: "Resgatado anteriormente",
+          used: false,
+          special: "normal"
+        }
+      ]
+    };
+
+    // --- HELPERS ---
+    function isNodeUnlocked(nodeIndex) {
+      if (nodeIndex === 0) return true;
+      const prev = state.nodes[nodeIndex - 1];
+      return prev.lessons.every(l => l.done);
+    }
+
+    function isNodeCompleted(node) {
+      return node.lessons.every(l => l.done);
+    }
+
+    function updateAvatarTarget() {
+      // Position avatar at highest unlocked node
+      let activeNode = state.nodes[0];
+      state.nodes.forEach((n, idx) => {
+        if (isNodeUnlocked(idx)) activeNode = n;
+      });
+      state.avatarPos.targetX = activeNode.x;
+      state.avatarPos.targetY = activeNode.y - 16;
+    }
+
+    // --- RENDER HUD ---
+    function renderHUD() {
+      document.getElementById('levelBadge').textContent = `Nv.${state.level}`;
+      document.getElementById('xpText').textContent = `${state.xp} / ${state.xpNext} XP`;
+      const pct = Math.min(100, Math.round((state.xp / state.xpNext) * 100));
+      document.getElementById('xpBarFill').style.width = `${pct}%`;
+      document.getElementById('goldText').textContent = state.gold;
+      document.getElementById('ticketCountBadge').textContent = state.tickets.filter(t => !t.used).length;
+
+      const streakIcon = document.getElementById('streakIcon');
+      const streakText = document.getElementById('streakText');
+      const restBanner = document.getElementById('restModeBanner');
+
+      if (state.restShieldActive) {
+        streakIcon.textContent = '🛡️';
+        streakText.textContent = `${state.streak}d (Protegido)`;
+        restBanner.classList.remove('hidden');
+      } else {
+        streakIcon.textContent = '🔥';
+        streakText.textContent = `${state.streak} dias`;
+        restBanner.classList.add('hidden');
+      }
+    }
+
+    // --- MINI PIXEL AVATAR ---
+    function drawMiniAvatar() {
+      const c = document.getElementById('avatarMiniCanvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 32, 32);
+      // Cozy pixel adventurer head + hoodie
+      ctx.fillStyle = '#5c3a21'; // hair
+      ctx.fillRect(9, 4, 14, 6);
+      ctx.fillRect(7, 7, 3, 6);
+      ctx.fillRect(22, 7, 3, 6);
+      ctx.fillStyle = '#f6c89f'; // face
+      ctx.fillRect(10, 9, 12, 10);
+      ctx.fillStyle = '#1e293b'; // eyes
+      ctx.fillRect(12, 13, 2, 3);
+      ctx.fillRect(18, 13, 2, 3);
+      ctx.fillStyle = '#10b981'; // emerald adventurer cloak
+      ctx.fillRect(7, 19, 18, 10);
+      ctx.fillStyle = '#fbbf24'; // gold clasp
+      ctx.fillRect(14, 20, 4, 3);
+    }
+
+    // --- 2D OVERWORLD CANVAS (STARDEW COZY STYLE) ---
+    const worldCanvas = document.getElementById('worldCanvas');
+    const wCtx = worldCanvas.getContext('2d');
+
+    function drawPixelTree(ctx, x, y, nightMode, autumn) {
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 14, 13, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Trunk
+      ctx.fillStyle = '#6b4226';
+      ctx.fillRect(x - 3, y, 6, 14);
+      // Leaves layers (pixel blocks)
+      const c1 = autumn ? (nightMode ? '#9a3412' : '#d97706') : (nightMode ? '#14532d' : '#15803d');
+      const c2 = autumn ? (nightMode ? '#c2410c' : '#f59e0b') : (nightMode ? '#166534' : '#22c55e');
+      ctx.fillStyle = c1;
+      ctx.fillRect(x - 13, y - 10, 26, 13);
+      ctx.fillRect(x - 10, y - 19, 20, 11);
+      ctx.fillStyle = c2;
+      ctx.fillRect(x - 9, y - 24, 18, 8);
+      ctx.fillRect(x - 10, y - 9, 16, 6);
+    }
+
+    function drawCozyCabin(ctx, x, y, nightMode) {
+      // Cabin base
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.fillRect(x - 22, y + 14, 46, 6);
+      // Wood walls
+      ctx.fillStyle = nightMode ? '#5c3a21' : '#854d27';
+      ctx.fillRect(x - 20, y - 8, 40, 24);
+      // Roof (Stardew warm red/brown)
+      ctx.fillStyle = nightMode ? '#7f1d1d' : '#b91c1c';
+      ctx.beginPath();
+      ctx.moveTo(x - 25, y - 8);
+      ctx.lineTo(x, y - 27);
+      ctx.lineTo(x + 25, y - 8);
+      ctx.closePath();
+      ctx.fill();
+      // Chimney + smoke
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(x + 9, y - 24, 7, 10);
+      const puffOffset = Math.sin(state.animTick * 0.05) * 3;
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath();
+      ctx.arc(x + 13 + puffOffset, y - 29, 4, 0, Math.PI * 2);
+      ctx.arc(x + 16 - puffOffset, y - 36, 5, 0, Math.PI * 2);
+      ctx.fill();
+      // Door & Glowing Window
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(x - 5, y + 2, 9, 14);
+      ctx.fillStyle = '#fde047'; // cozy warm lantern light inside window
+      ctx.fillRect(x - 15, y - 2, 7, 7);
+      ctx.fillRect(x + 7, y - 2, 7, 7);
+    }
+
+    function drawCampfire(ctx, x, y) {
+      // Logs
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(x - 8, y + 2, 16, 4);
+      ctx.fillRect(x - 6, y, 12, 4);
+      // Flame flicker
+      const flicker = Math.sin(state.animTick * 0.2) * 2;
+      if (state.restShieldActive) {
+        // Protected blue-emerald cozy magic flame
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.28)';
+        ctx.beginPath();
+        ctx.arc(x, y - 3, 18 + flicker, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(x - 5, y - 8 - flicker, 10, 10);
+        ctx.fillStyle = '#a7f3d0';
+        ctx.fillRect(x - 3, y - 5, 6, 6);
+      } else {
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.26)';
+        ctx.beginPath();
+        ctx.arc(x, y - 3, 18 + flicker, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ea580c';
+        ctx.fillRect(x - 5, y - 8 - flicker, 10, 10);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(x - 3, y - 5, 6, 6);
+      }
+    }
+
+    function drawAdventurer(ctx, x, y) {
+      const bob = Math.abs(Math.sin(state.animTick * 0.12)) * 2.5;
+      const py = y - bob;
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 12, 9, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Boots
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(x - 5, py + 7, 4, 5);
+      ctx.fillRect(x + 1, py + 7, 4, 5);
+      // Emerald Cloak
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(x - 7, py - 3, 14, 11);
+      // Head
+      ctx.fillStyle = '#f6c89f';
+      ctx.fillRect(x - 5, py - 12, 10, 9);
+      // Hair
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(x - 6, py - 15, 12, 4);
+      // Eyes
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x - 3, py - 9, 2, 2);
+      ctx.fillRect(x + 1, py - 9, 2, 2);
+    }
+
+    function drawWorld() {
+      state.animTick++;
+      // Smoothly move avatar
+      state.avatarPos.x += (state.avatarPos.targetX - state.avatarPos.x) * 0.08;
+      state.avatarPos.y += (state.avatarPos.targetY - state.avatarPos.y) * 0.08;
+
+      const isHostLight = document.documentElement.classList.contains('light');
+      // Determine sky/grass palette from timeOfDay (or rest mode)
+      const mode = state.timeOfDay; // 0 day, 1 sunset, 2 cozy night
+      const nightMode = mode === 2;
+
+      // Ground / Valley Grass gradient
+      const grad = wCtx.createLinearGradient(0, 0, 0, 270);
+      if (mode === 0) {
+        grad.addColorStop(0, isHostLight ? '#86efac' : '#34d399');
+        grad.addColorStop(0.28, '#4ade80');
+        grad.addColorStop(1, '#15803d');
+      } else if (mode === 1) {
+        grad.addColorStop(0, '#fdba74');
+        grad.addColorStop(0.3, '#84cc16');
+        grad.addColorStop(1, '#3f6212');
+      } else {
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.32, '#1e3a2f');
+        grad.addColorStop(1, '#0d2818');
+      }
+      wCtx.fillStyle = grad;
+      wCtx.fillRect(0, 0, 760, 270);
+
+      // Distant hills
+      wCtx.fillStyle = nightMode ? '#14532d' : (mode === 1 ? '#65a30d' : '#22c55e');
+      wCtx.beginPath();
+      wCtx.moveTo(0, 80);
+      wCtx.quadraticCurveTo(180, 35, 370, 78);
+      wCtx.quadraticCurveTo(560, 30, 760, 75);
+      wCtx.lineTo(760, 115);
+      wCtx.lineTo(0, 115);
+      wCtx.closePath();
+      wCtx.fill();
+
+      // Sparkling River crossing vertical around x=350
+      wCtx.fillStyle = nightMode ? '#1d4ed8' : '#38bdf8';
+      wCtx.beginPath();
+      wCtx.moveTo(338, 70);
+      wCtx.bezierCurveTo(320, 140, 375, 200, 345, 270);
+      wCtx.lineTo(380, 270);
+      wCtx.bezierCurveTo(410, 200, 355, 140, 370, 70);
+      wCtx.closePath();
+      wCtx.fill();
+
+      // River water shimmer lines
+      wCtx.fillStyle = 'rgba(255,255,255,0.45)';
+      for (let i = 0; i < 5; i++) {
+        const ry = ((state.animTick * 0.6 + i * 48) % 190) + 75;
+        wCtx.fillRect(352 + Math.sin(ry * 0.05) * 8, ry, 10, 2);
+      }
+
+      // Cozy Winding Dirt/Cobblestone Path connecting nodes
+      wCtx.lineCap = 'round';
+      wCtx.lineJoin = 'round';
+      // Path border
+      wCtx.strokeStyle = nightMode ? '#78350f' : '#92400e';
+      wCtx.lineWidth = 26;
+      wCtx.beginPath();
+      state.nodes.forEach((n, idx) => {
+        if (idx === 0) wCtx.moveTo(n.x, n.y);
+        else wCtx.lineTo(n.x, n.y);
+      });
+      wCtx.stroke();
+
+      // Inner warm dirt path
+      wCtx.strokeStyle = nightMode ? '#b45309' : '#eab308';
+      wCtx.lineWidth = 18;
+      wCtx.beginPath();
+      state.nodes.forEach((n, idx) => {
+        if (idx === 0) wCtx.moveTo(n.x, n.y);
+        else wCtx.lineTo(n.x, n.y);
+      });
+      wCtx.stroke();
+
+      // Wooden Bridge over river (between Node 2 & Node 3)
+      wCtx.fillStyle = '#78350f';
+      wCtx.fillRect(336, 156, 52, 24);
+      wCtx.fillStyle = '#b45309';
+      for (let bx = 340; bx < 386; bx += 9) {
+        wCtx.fillRect(bx, 158, 6, 20);
+      }
+
+      // Cozy Home Cabin + Campfire near start
+      drawCozyCabin(wCtx, 58, 120, nightMode);
+      drawCampfire(wCtx, 155, 215);
+
+      // Decorative Stardew Pine & Autumn Trees
+      drawPixelTree(wCtx, 190, 105, nightMode, false);
+      drawPixelTree(wCtx, 225, 225, nightMode, true);
+      drawPixelTree(wCtx, 310, 98, nightMode, true);
+      drawPixelTree(wCtx, 475, 112, nightMode, false);
+      drawPixelTree(wCtx, 515, 225, nightMode, true);
+      drawPixelTree(wCtx, 635, 215, nightMode, false);
+      drawPixelTree(wCtx, 725, 108, nightMode, true);
+
+      // Quest Nodes along the trail
+      state.nodes.forEach((node, idx) => {
+        const unlocked = isNodeUnlocked(idx);
+        const completed = isNodeCompleted(node);
+        const isSelected = state.selectedNodeId === node.id;
+
+        // Selection halo
+        if (isSelected) {
+          wCtx.strokeStyle = '#ffffff';
+          wCtx.lineWidth = 3;
+          wCtx.beginPath();
+          wCtx.arc(node.x, node.y, 21 + Math.sin(state.animTick * 0.12) * 2, 0, Math.PI * 2);
+          wCtx.stroke();
+        }
+
+        // Node circle stone/pad
+        wCtx.fillStyle = completed ? '#10b981' : (unlocked ? '#f59e0b' : '#475569');
+        wCtx.beginPath();
+        wCtx.arc(node.x, node.y, 16, 0, Math.PI * 2);
+        wCtx.fill();
+
+        wCtx.lineWidth = 2.5;
+        wCtx.strokeStyle = '#ffffff';
+        wCtx.stroke();
+
+        // Node Icon/Status
+        wCtx.fillStyle = '#ffffff';
+        wCtx.font = 'bold 12px sans-serif';
+        wCtx.textAlign = 'center';
+        wCtx.textBaseline = 'middle';
+        const labelIcon = completed ? '✓' : (unlocked ? `${idx + 1}` : '🔒');
+        wCtx.fillText(labelIcon, node.x, node.y + 1);
+
+        // Modern floating pill label under node
+        const pillText = node.title;
+        wCtx.font = '600 12px sans-serif';
+        const tw = wCtx.measureText(pillText).width + 16;
+        const px = Math.max(8, Math.min(752 - tw, node.x - tw / 2));
+        const py = node.y + 23;
+
+        wCtx.fillStyle = isSelected ? 'rgba(15, 23, 42, 0.92)' : 'rgba(15, 23, 42, 0.72)';
+        wCtx.beginPath();
+        wCtx.roundRect(px, py, tw, 22, 7);
+        wCtx.fill();
+
+        wCtx.fillStyle = '#f8fafc';
+        wCtx.fillText(pillText, px + tw / 2, py + 11.5);
+      });
+
+      // Draw Player Adventurer Sprite
+      drawAdventurer(wCtx, state.avatarPos.x, state.avatarPos.y);
+
+      // Nighttime / Sunset Fireflies
+      if (mode >= 1) {
+        for (let f = 0; f < 10; f++) {
+          const fx = (f * 83 + Math.sin(state.animTick * 0.03 + f) * 25) % 750;
+          const fy = 75 + ((f * 37 + Math.cos(state.animTick * 0.04 + f) * 18) % 165);
+          const alpha = 0.4 + 0.5 * Math.sin(state.animTick * 0.1 + f * 2);
+          wCtx.fillStyle = `rgba(253, 224, 71, ${alpha})`;
+          wCtx.beginPath();
+          wCtx.arc(fx, fy, 2.3, 0, Math.PI * 2);
+          wCtx.fill();
+        }
+      }
+
+      requestAnimationFrame(drawWorld);
+    }
+
+    // Click detection on 2D World Canvas nodes
+    worldCanvas.addEventListener('click', (e) => {
+      const rect = worldCanvas.getBoundingClientRect();
+      const scaleX = worldCanvas.width / rect.width;
+      const scaleY = worldCanvas.height / rect.height;
+      const cx = (e.clientX - rect.left) * scaleX;
+      const cy = (e.clientY - rect.top) * scaleY;
+
+      state.nodes.forEach((node) => {
+        const dist = Math.hypot(cx - node.x, cy - node.y);
+        if (dist <= 28) {
+          state.selectedNodeId = node.id;
+          renderQuestDetail();
+        }
+      });
+    });
+
+    function cycleTimeOfDay() {
+      state.timeOfDay = (state.timeOfDay + 1) % 3;
+      const icons = ['🌿', '🌅', '🌙'];
+      const names = [
+        'Vale da Arquitetura · Manhã Ensolarada',
+        'Vale da Arquitetura · Pôr do Sol Dourado',
+        'Vale da Arquitetura · Noite com Vaga-lumes'
+      ];
+      document.getElementById('worldTimeIcon').textContent = icons[state.timeOfDay];
+      document.getElementById('worldRegionTitle').textContent = names[state.timeOfDay];
+    }
+
+    // --- QUEST DETAIL PANEL ---
+    function renderQuestDetail() {
+      const container = document.getElementById('questDetailCard');
+      const nodeIdx = state.nodes.findIndex(n => n.id === state.selectedNodeId);
+      const node = state.nodes[nodeIdx];
+      const unlocked = isNodeUnlocked(nodeIdx);
+      const completed = isNodeCompleted(node);
+      const doneCount = node.lessons.filter(l => l.done).length;
+
+      const platformStyle = node.platform === 'Udemy'
+        ? 'background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);'
+        : 'background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35);';
+
+      let lessonsHtml = '';
+      node.lessons.forEach((lesson) => {
+        lessonsHtml += `
+          <div class="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-xl bg-[var(--secondary)] border border-[var(--card-border)]">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <span class="mt-0.5 text-sm">${lesson.done ? '✅' : (unlocked ? '⚔️' : '🔒')}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold ${lesson.done ? 'line-through text-[var(--muted-foreground)]' : ''}">
+                  ${lesson.title}
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5 flex items-center gap-2">
+                  <span class="text-emerald-500 font-medium">+${lesson.xp} XP</span>
+                  <span>·</span>
+                  <span class="text-amber-500 font-medium">+${lesson.gold} Ouro 🪙</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              ${lesson.done
+                ? `<span class="text-xs px-2.5 py-1 rounded-lg bg-[var(--card)] text-[var(--muted-foreground)] font-medium">Concluída</span>`
+                : (unlocked
+                    ? `<button onclick="completeLesson('${node.id}', '${lesson.id}')"
+                        class="text-xs px-3 py-1.5 rounded-lg font-semibold text-white transition hover:opacity-90 cursor-pointer shadow-sm"
+                        style="background: #10b981;">
+                        Concluir Aula
+                      </button>`
+                    : `<span class="text-xs text-[var(--muted-foreground)]">Bloqueada</span>`
+                  )
+              }
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-bold">${node.title}: ${node.topic}</span>
+              <span class="text-xs px-2 py-0.5 rounded-md font-semibold" style="${platformStyle}">
+                🎓 Curso ${node.platform}
+              </span>
+              ${completed ? `<span class="text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 font-semibold">Região Dominada ✨</span>` : ''}
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              ${unlocked
+                ? 'Assista na plataforma e marque abaixo para avançar seu personagem pela estrada 2D.'
+                : 'Conclua a parada anterior da trilha para desbloquear esta região do mapa.'}
+            </p>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[var(--secondary)]">
+            ${doneCount}/${node.lessons.length} etapas
+          </span>
+        </div>
+        <div class="space-y-2">
+          ${lessonsHtml}
+        </div>
+      `;
+    }
+
+    function spawnMapToast(text) {
+      const container = document.getElementById('floatingRewards');
+      const el = document.createElement('div');
+      el.className = 'float-toast absolute px-3 py-1.5 rounded-xl bg-black/80 text-white text-xs font-bold shadow-lg pointer-events-none';
+      el.style.left = '38%';
+      el.style.top = '38%';
+      el.textContent = text;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 1450);
+    }
+
+    function completeLesson(nodeId, lessonId) {
+      const node = state.nodes.find(n => String(n.id) === String(nodeId));
+      if (!node) return;
+      const lesson = node.lessons.find(l => l.id === lessonId);
+      if (!lesson || lesson.done) return;
+
+      lesson.done = true;
+      state.xp += lesson.xp;
+      state.gold += lesson.gold;
+
+      let leveledUp = false;
+      while (state.xp >= state.xpNext) {
+        state.xp -= state.xpNext;
+        state.level += 1;
+        state.xpNext = Math.round(state.xpNext * 1.25);
+        leveledUp = true;
+      }
+
+      updateAvatarTarget();
+      renderHUD();
+      renderQuestDetail();
+      renderShop();
+
+      if (leveledUp) {
+        spawnMapToast(`🎉 LEVEL UP! Nível ${state.level} (+${lesson.gold} 🪙)`);
+      } else {
+        spawnMapToast(`✨ +${lesson.xp} XP  ·  +${lesson.gold} Ouro 🪙`);
+      }
+    }
+
+    // --- SHOP (TAVERNA DO DESCANSO) ---
+    function renderShop() {
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = state.shopItems.map(item => {
+        const canAfford = state.gold >= item.cost;
+        return `
+          <div class="p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--card-border)] flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-xl shrink-0">
+                ${item.icon}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold">${item.title}</div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${item.desc}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-[var(--card-border)]">
+              <span class="text-xs font-bold font-mono text-amber-500">🪙 ${item.cost} Ouro</span>
+              <button onclick="buyReward('${item.id}')"
+                ${canAfford ? '' : 'disabled'}
+                class="text-xs px-3 py-1.5 rounded-lg font-semibold transition ${
+                  canAfford
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer'
+                    : 'bg-[var(--card)] text-[var(--muted-foreground)] opacity-60 cursor-not-allowed'
+                }">
+                ${canAfford ? 'Resgatar Ticket' : `Faltam ${item.cost - state.gold} 🪙`}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyReward(itemId) {
+      const item = state.shopItems.find(i => i.id === itemId);
+      if (!item || state.gold < item.cost) return;
+
+      state.gold -= item.cost;
+      const activarEscudoAgora = item.special === 'shield';
+      if (activarEscudoAgora) {
+        state.restShieldActive = true;
+      }
+
+      state.tickets.unshift({
+        uid: 't_' + Date.now(),
+        icon: item.icon,
+        title: item.title,
+        date: activarEscudoAgora ? 'Escudo de Descanso ativado na Fogueira!' : 'Disponível para usar quando quiser',
+        used: false,
+        special: item.special
+      });
+
+      renderHUD();
+      renderShop();
+      renderTickets();
+      triggerPushNotification(
+        `${item.icon} Recompensa Resgatada: ${item.title}!`,
+        activarEscudoAgora
+          ? 'Seu Escudo de Dia Livre está ativo! Sua ofensiva de 7 dias está protegida hoje — bom descanso!'
+          : 'Ticket dourado guardado na sua mochila. Aproveite seu prêmio merecido!'
+      );
+    }
+
+    function toggleNewRewardForm() {
+      document.getElementById('newRewardForm').classList.toggle('hidden');
+    }
+
+    function addCustomReward() {
+      const titleInput = document.getElementById('customRewardTitle');
+      const costInput = document.getElementById('customRewardCost');
+      const title = titleInput.value.trim();
+      const cost = parseInt(costInput.value, 10) || 150;
+      if (!title) return;
+
+      state.shopItems.unshift({
+        id: 'custom_' + Date.now(),
+        icon: '🎁',
+        title,
+        desc: 'Recompensa personalizada criada por você na Taverna.',
+        cost,
+        special: 'normal'
+      });
+      titleInput.value = '';
+      toggleNewRewardForm();
+      renderShop();
+    }
+
+    // --- TICKETS / INVENTORY ---
+    function renderTickets() {
+      const list = document.getElementById('ticketsList');
+      if (state.tickets.length === 0) {
+        list.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-4 text-center">Nenhum ticket resgatado ainda.</div>`;
+        return;
+      }
+      list.innerHTML = state.tickets.map(t => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[var(--secondary)] border border-[var(--card-border)]">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">${t.icon}</span>
+            <div>
+              <div class="text-xs font-bold ${t.used ? 'line-through text-[var(--muted-foreground)]' : ''}">${t.title}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${t.used ? 'Já utilizado ✓' : t.date}</div>
+            </div>
+          </div>
+          ${t.used
+            ? `<span class="text-xs text-[var(--muted-foreground)]">Concluído</span>`
+            : `<button onclick="useTicket('${t.uid}')" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold cursor-pointer hover:opacity-90">
+                Usar Agora ✨
+               </button>`
+          }
+        </div>
+      `).join('');
+    }
+
+    function useTicket(uid) {
+      const t = state.tickets.find(x => x.uid === uid);
+      if (!t) return;
+      t.used = true;
+      renderHUD();
+      renderTickets();
+    }
+
+    // --- TABS & VIEWPORT ---
+    function switchTab(tab) {
+      ['map', 'shop', 'bag'].forEach(id => {
+        document.getElementById(`panel-${id}`).classList.toggle('hidden', id !== tab);
+        const btn = document.getElementById(`tab-${id}`);
+        if (id === tab) {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer flex items-center gap-1.5';
+        } else {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] transition cursor-pointer flex items-center gap-1.5';
+        }
+      });
+    }
+
+    function setViewportMode(mode) {
+      state.viewport = mode;
+      const shell = document.getElementById('viewportShell');
+      const dBtn = document.getElementById('viewDesktopBtn');
+      const mBtn = document.getElementById('viewMobileBtn');
+
+      if (mode === 'mobile') {
+        shell.className = 'mx-auto transition-all duration-300 max-w-[380px] p-3 rounded-[28px] border-4 border-[var(--border)] bg-[var(--background)] shadow-xl';
+        mBtn.className = 'px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer';
+        dBtn.className = 'px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] transition cursor-pointer';
+      } else {
+        shell.className = 'mx-auto transition-all duration-300 w-full';
+        dBtn.className = 'px-2.5 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer';
+        mBtn.className = 'px-2.5 py-1 rounded-md font-medium text-[var(--muted-foreground)] transition cursor-pointer';
+      }
+    }
+
+    // --- SIMULATED MOBILE PUSH NOTIFICATION ---
+    let pushTimeout = null;
+    function triggerPushNotification(customTitle, customBody) {
+      const container = document.getElementById('pushContainer');
+      const neededForBurger = Math.max(0, 180 - state.gold);
+      const defaultTitle = '🔥 Hora da Missão Diária · StudyQuest';
+      const defaultBody = neededForBurger === 0
+        ? 'Sua fogueira de 7 dias está acesa! Você já tem Ouro suficiente para resgatar "Pedir um Lanche Especial 🍔" na Taverna!'
+        : `Faltam só ${neededForBurger} Ouro (1 aula na Udemy de Clean Arch) para liberar "Pedir um Lanche 🍔"! Bora 25 min?`;
+
+      container.innerHTML = `
+        <div class="push-anim rounded-2xl p-3 bg-[var(--card)] border-2 border-emerald-500/60 shadow-lg flex items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-sm shrink-0">⚔️</div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold">${customTitle || defaultTitle}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">agora · PWA Push</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-snug">${customBody || defaultBody}</p>
+            </div>
+          </div>
+          <button onclick="document.getElementById('pushContainer').classList.add('hidden')" class="text-xs text-[var(--muted-foreground)] px-1 cursor-pointer">✕</button>
+        </div>
+      `;
+      container.classList.remove('hidden');
+      clearTimeout(pushTimeout);
+      pushTimeout = setTimeout(() => container.classList.add('hidden'), 6500);
+    }
+
+    window.addEventListener('themechange', () => {
+      renderHUD();
+    });
+
+    // --- INIT ---
+    drawMiniAvatar();
+    updateAvatarTarget();
+    state.avatarPos.x = state.avatarPos.targetX;
+    state.avatarPos.y = state.avatarPos.targetY;
+    renderHUD();
+    renderQuestDetail();
+    renderShop();
+    renderTickets();
+    drawWorld();
+  </script>
+</body>
+</html>
