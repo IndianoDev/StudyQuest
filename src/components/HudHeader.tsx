@@ -93,7 +93,7 @@ export function HudHeader({
 
   return (
     <header
-      className={`warm-glass px-3.5 py-2.5 sm:px-4 sm:py-3 transition-all ${
+      className={`warm-glass px-2.5 py-1.5 sm:px-4 sm:py-2 transition-all ${
         floating ? "w-full" : ""
       }`}
     >
@@ -307,32 +307,41 @@ export function HudHeader({
         </div>
       </div>
 
-      {/* MOBILE / IPHONE HUD (alvos de toque >=44pt) */}
-      <div className="md:hidden space-y-2">
-        <div className="flex items-center justify-between gap-2">
+      {/* MOBILE / IPHONE HUD COMPACTO (1 linha de status + barra de XP fina, sem perder informações) */}
+      <div className="md:hidden space-y-1">
+        <div className="flex items-center justify-between gap-1.5 min-h-[28px]">
           <button
             type="button"
+            title={data.campaign.title}
             onClick={() => {
               const next = window.prompt("Nome da sua trilha:", data.campaign.title);
               if (next && next.trim()) setCampaignTitle(next);
             }}
-            className="text-sm font-bold tracking-tight truncate text-left min-h-[36px] flex items-center cursor-pointer"
+            className="text-xs font-bold tracking-tight truncate text-left min-w-0 flex-1 py-0.5 cursor-pointer"
           >
             {data.campaign.title}
           </button>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <div className="px-2 py-1 rounded-full warm-glass-elevated flex items-center gap-1 text-xs font-bold">
-              <PixelAtlasIcon kind="coin" size={14} />
+          <div className="flex items-center gap-1 shrink-0">
+            <div
+              title="Moeda da Taverna"
+              className="px-1.5 py-0.5 rounded-full warm-glass-elevated flex items-center gap-1 text-[11px] font-bold leading-none h-7"
+            >
+              <PixelAtlasIcon kind="coin" size={13} />
               <span className="font-tabular text-amber-300">{data.profile.gold}</span>
             </div>
 
             <div
-              className={`px-2 py-1 rounded-full flex items-center gap-1 text-xs font-bold ${
+              title={
+                streak.protectedToday
+                  ? "Dia Livre ativo! Fogueira protegida por 24h"
+                  : "Dias seguidos mantendo sua fogueira acesa"
+              }
+              className={`px-1.5 py-0.5 rounded-full flex items-center gap-1 text-[11px] font-bold leading-none h-7 ${
                 streak.protectedToday ? "pill-shield" : "pill-streak"
               }`}
             >
-              <PixelAtlasIcon kind={streak.protectedToday ? "shield" : "flame"} size={14} />
+              <PixelAtlasIcon kind={streak.protectedToday ? "shield" : "flame"} size={13} />
               <span className="font-tabular">{streak.count}d</span>
             </div>
 
@@ -341,14 +350,14 @@ export function HudHeader({
               onClick={toggleProfileAvatar}
               aria-label={avatarToggleTitle}
               title={avatarToggleTitle}
-              className="w-9 h-9 rounded-xl warm-glass-elevated flex items-center justify-center cursor-pointer active:scale-95 transition"
+              className="w-7 h-7 rounded-lg warm-glass-elevated flex items-center justify-center cursor-pointer active:scale-95 transition"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={avatarSrc}
                 alt=""
                 aria-hidden="true"
-                className="w-6 h-6 object-contain pixel-canvas"
+                className="w-5 h-5 object-contain pixel-canvas"
               />
             </button>
 
@@ -356,10 +365,11 @@ export function HudHeader({
               <button
                 type="button"
                 onClick={onCycleTimeMode}
-                aria-label="Alternar clima do mapa 2D"
-                className="w-9 h-9 rounded-xl warm-glass-elevated flex items-center justify-center cursor-pointer"
+                aria-label={`Alternar clima do mapa 2D (${TIME_LABELS[timeMode]})`}
+                title={`Iluminação: ${TIME_LABELS[timeMode]}`}
+                className="w-7 h-7 rounded-lg warm-glass-elevated flex items-center justify-center cursor-pointer"
               >
-                <CloudSun size={17} weight="duotone" className="text-amber-300" />
+                <CloudSun size={15} weight="duotone" className="text-amber-300" aria-hidden="true" />
               </button>
             )}
 
@@ -367,11 +377,11 @@ export function HudHeader({
               type="button"
               onClick={onOpenSettings}
               aria-label="Abrir configurações de Push e Nuvem"
-              className="relative w-9 h-9 rounded-xl warm-glass-elevated flex items-center justify-center cursor-pointer"
+              className="relative w-7 h-7 rounded-lg warm-glass-elevated flex items-center justify-center cursor-pointer"
             >
-              <BellRinging size={17} weight="duotone" />
+              <BellRinging size={15} weight="duotone" aria-hidden="true" />
               <span
-                className={`absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full ${
+                className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${
                   cloudConnected ? "bg-emerald-400" : "bg-amber-400"
                 }`}
               />
@@ -383,25 +393,32 @@ export function HudHeader({
                 onClick={onSignOut}
                 aria-label="Sair ou trocar usuário e trilha inicial"
                 title={cloudConnected ? "Sair da conta" : "Sair / Trocar usuário"}
-                className="w-9 h-9 rounded-xl warm-glass-elevated text-[var(--text-secondary)] hover:text-rose-300 flex items-center justify-center cursor-pointer"
+                className="w-7 h-7 rounded-lg warm-glass-elevated text-[var(--text-secondary)] hover:text-rose-300 flex items-center justify-center cursor-pointer"
               >
-                <SignOut size={17} weight="duotone" />
+                <SignOut size={15} weight="duotone" aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
 
-        <div>
-          <div className="flex items-baseline justify-between text-[11px] mb-1">
-            <span className="font-semibold text-[var(--text-primary)]">
-              Nível <span className="font-tabular">{lvl.level}</span> ·{" "}
+        <div className="space-y-0.5">
+          <div className="flex items-baseline justify-between gap-2 text-[10px] leading-tight">
+            <span className="font-semibold text-[var(--text-primary)] truncate">
+              Nv.<span className="font-tabular">{lvl.level}</span> ·{" "}
               <span className="text-[var(--text-secondary)]">{lvl.title}</span>
             </span>
-            <span className="font-tabular text-[var(--text-secondary)]">
-              {lvl.xpIntoLevel.toLocaleString("pt-BR")} / {lvl.xpForNext.toLocaleString("pt-BR")} XP
+            <span className="font-tabular text-[var(--text-secondary)] shrink-0">
+              {lvl.xpIntoLevel.toLocaleString("pt-BR")}/{lvl.xpForNext.toLocaleString("pt-BR")} XP
             </span>
           </div>
-          <div className="w-full h-2 rounded-full bg-black/45 border border-white/10 overflow-hidden p-[1px]">
+          <div
+            role="progressbar"
+            aria-valuenow={lvl.xpIntoLevel}
+            aria-valuemin={0}
+            aria-valuemax={lvl.xpForNext}
+            aria-label="Progresso de experiência do nível atual"
+            className="w-full h-1.5 rounded-full bg-black/45 border border-white/10 overflow-hidden"
+          >
             <div
               className="h-full rounded-full xp-bar-arcane transition-all duration-500 ease-out"
               style={{ width: `${pct}%` }}

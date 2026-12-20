@@ -69,7 +69,7 @@ function computeTrailWaypoints(
   isMobile: boolean,
 ): Array<{ x: number; y: number; labelSide: "right" | "left" }> {
   if (count === 0) return [];
-  const topPad = isMobile ? 168 : 148;
+  const topPad = isMobile ? 76 : 84;
   const bottomPad = isMobile ? 196 : 162;
   const usableH = Math.max(220, height - topPad - bottomPad);
 
@@ -92,8 +92,8 @@ function computeTrailWaypoints(
 
 function traceSmoothRoad(ctx: CanvasRenderingContext2D, pts: Array<{ x: number; y: number }>, totalH: number) {
   if (pts.length === 0) return;
-  const entry = { x: pts[0].x + 36, y: -30 };
-  const exit = { x: pts[pts.length - 1].x - 32, y: totalH + 40 };
+  const entry = { x: pts[0].x + 14, y: Math.max(24, pts[0].y - 38) };
+  const exit = { x: pts[pts.length - 1].x - 24, y: Math.min(totalH - 28, pts[pts.length - 1].y + 52) };
   const all = [entry, ...pts, exit];
 
   ctx.beginPath();
@@ -245,7 +245,7 @@ export function WorldMap2D({
     const firstNode = waypoints[0] ?? { x: w * 0.5, y: 180 };
 
     const campX = isMobile ? Math.max(76, firstNode.x - 108) : Math.max(205, firstNode.x - 215);
-    const campY = isMobile ? Math.max(198, firstNode.y + 44) : Math.max(245, firstNode.y + 52);
+    const campY = isMobile ? Math.max(120, firstNode.y + 42) : Math.max(166, firstNode.y + 62);
 
     const props: WorldSpriteInstance[] = [];
     const lanterns: Array<{ x: number; y: number }> = [];
@@ -868,7 +868,7 @@ export function WorldMap2D({
   return (
     <div
       ref={stageRef}
-      className="relative w-full h-full min-h-[100dvh] overflow-y-auto overflow-x-hidden select-none"
+      className="relative w-full h-full overflow-y-auto overflow-x-hidden select-none"
     >
       {/* Alternativa textual equivalente ao Canvas 2D para leitores de tela (WCAG 1.1.1) */}
       <div data-a11y="map-summary" className="sr-only">

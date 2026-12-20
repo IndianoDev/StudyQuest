@@ -291,19 +291,12 @@ export function StudyQuestApp() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="relative min-h-[100dvh] w-full overflow-x-hidden">
-      {/* TELA 1: PALCO 2D FULL-VIEWPORT + HUD E DOCK EM WARM GLASSMORPHISM */}
+      {/* TELA 1: HUD COMPACTO NO TOPO + PALCO 2D ABAIXO DO HUD */}
       {activeTab === "map" ? (
-        <div className="relative w-full h-[100dvh] overflow-hidden">
-          <WorldMap2D
-            particles={particles}
-            timeMode={timeMode}
-            visitors={visitors}
-            onReactVisitor={handleReactVisitor}
-          />
-
-          {/* HUD Superior Flutuante */}
-          <div className="fixed top-0 inset-x-0 z-30 pointer-events-none pt-safe px-3 sm:px-5">
-            <div className="max-w-6xl mx-auto space-y-2 pointer-events-auto">
+        <div className="relative flex flex-col w-full h-[100dvh] overflow-hidden bg-[var(--bg-abyss)]">
+          {/* HUD Superior em fluxo normal para nunca cobrir o começo da trilha */}
+          <div className="shrink-0 z-30 pt-safe px-2.5 sm:px-5 pb-1.5 bg-[var(--bg-abyss)]/95 border-b border-[var(--glass-border)]">
+            <div className="max-w-6xl mx-auto space-y-1.5">
               {pushPreview && (
                 <button
                   type="button"
@@ -343,9 +336,18 @@ export function StudyQuestApp() {
                 receivedReactionsToday={receivedReactionsToday}
                 timeMode={timeMode}
                 onCycleTimeMode={handleCycleTimeMode}
-                floating
               />
             </div>
+          </div>
+
+          {/* Container do Mapa 2D começando estritamente abaixo do HUD */}
+          <div className="relative flex-1 min-h-0 w-full overflow-hidden">
+            <WorldMap2D
+              particles={particles}
+              timeMode={timeMode}
+              visitors={visitors}
+              onReactVisitor={handleReactVisitor}
+            />
           </div>
 
           {/* Dock Inferior Flutuante da Aula Atual */}
