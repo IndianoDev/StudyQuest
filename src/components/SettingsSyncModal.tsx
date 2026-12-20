@@ -13,6 +13,7 @@ import {
   signInWithMagicLink,
 } from "@/lib/supabase";
 import type { AvatarVariant, GameData } from "@/lib/types";
+import { PixelIcon } from "./ui/icons";
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -180,7 +181,7 @@ export function SettingsSyncModal({
     if (respectShieldTest && streak.protectedToday) {
       pushToast({
         kind: "shield",
-        title: "🛡️ Silêncio Inteligente Funcionando!",
+        title: "Silêncio Inteligente Funcionando!",
         subtitle: "Como seu Escudo de Dia Livre está ativo hoje, a cobrança foi bloqueada automaticamente.",
       });
       return;
@@ -235,7 +236,7 @@ export function SettingsSyncModal({
       if (res.error) {
         setCloudFeedback(`Erro: ${res.error}`);
       } else {
-        setCloudFeedback("✨ Link mágico enviado! Abra seu e-mail no PC ou iPhone para conectar.");
+        setCloudFeedback("Link mágico enviado! Abra seu e-mail no PC ou iPhone para conectar.");
       }
     } finally {
       setSyncBusy(false);
@@ -257,7 +258,7 @@ export function SettingsSyncModal({
         const localTime = new Date(data.updatedAt || 0).getTime();
         if (remoteTime > localTime) {
           replaceGameData(pulled.data);
-          setCloudFeedback("☁️ Dados mais recentes baixados da nuvem com sucesso!");
+          setCloudFeedback("Dados mais recentes baixados da nuvem com sucesso!");
           pushToast({ kind: "reward", title: "Progresso sincronizado da nuvem!" });
           return;
         }
@@ -267,7 +268,7 @@ export function SettingsSyncModal({
       if (!pushed.ok) {
         setCloudFeedback(`Erro ao salvar na nuvem: ${pushed.error}`);
       } else {
-        setCloudFeedback("✅ Progresso local salvo no Supabase com sucesso!");
+        setCloudFeedback("Progresso local salvo no Supabase com sucesso!");
         pushToast({ kind: "info", title: "Sincronizado com o Supabase!" });
       }
     } finally {
@@ -328,16 +329,17 @@ export function SettingsSyncModal({
         className="relative z-10 w-full max-w-xl rounded-2xl bg-card border border-border p-4 sm:p-5 shadow-2xl space-y-4 my-auto max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
-          <h2 id="settings-modal-title" className="text-base font-bold">
-            ⚙️ Notificações iPhone, Nuvem & Backup
+          <h2 id="settings-modal-title" className="text-base font-bold flex items-center gap-2">
+            <PixelIcon name="settings" size={24} className="w-5 h-5 text-amber-400" />
+            <span>Notificações iPhone, Nuvem & Backup</span>
           </h2>
           <button
             type="button"
             aria-label="Fechar configurações"
             onClick={onClose}
-            className="px-2.5 py-1 rounded-lg bg-card-elevated text-xs font-bold cursor-pointer"
+            className="p-1.5 rounded-lg bg-card-elevated cursor-pointer flex items-center justify-center"
           >
-            ✕
+            <PixelIcon name="close" size={24} className="w-4 h-4" />
           </button>
         </div>
 
@@ -346,29 +348,32 @@ export function SettingsSyncModal({
           <button
             type="button"
             onClick={() => setTab("push")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
               tab === "push" ? "bg-emerald-700 text-white" : "bg-card-elevated text-muted-foreground"
             }`}
           >
-            🔔 Push & Guia iPhone
+            <PixelIcon name="bell" size={24} className="w-4 h-4" />
+            <span>Push & Guia iPhone</span>
           </button>
           <button
             type="button"
             onClick={() => setTab("cloud")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
               tab === "cloud" ? "bg-emerald-700 text-white" : "bg-card-elevated text-muted-foreground"
             }`}
           >
-            ☁️ Supabase (PC ↔ iPhone)
+            <PixelIcon name="cloud" size={24} className="w-4 h-4" />
+            <span>Supabase (PC / iPhone)</span>
           </button>
           <button
             type="button"
             onClick={() => setTab("backup")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
               tab === "backup" ? "bg-emerald-700 text-white" : "bg-card-elevated text-muted-foreground"
             }`}
           >
-            💾 Backup Local
+            <PixelIcon name="save" size={24} className="w-4 h-4" />
+            <span>Backup Local</span>
           </button>
         </div>
 
@@ -377,14 +382,20 @@ export function SettingsSyncModal({
           <div className="space-y-3.5 text-xs">
             {/* Guia especial iPhone (iOS 16.4+) */}
             <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
-              <div className="font-bold text-emerald-400">📱 Passo a passo para o seu iPhone (iOS):</div>
+              <div className="font-bold text-emerald-400 flex items-center gap-1.5">
+                <PixelIcon name="smartphone" size={24} className="w-4 h-4" />
+                <span>Passo a passo para o seu iPhone (iOS):</span>
+              </div>
               <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
                 <li>
                   Abra o link do StudyQuest no <strong>Safari</strong> do iPhone.
                 </li>
                 <li>
-                  Toque no botão <strong>Compartilhar (⎋)</strong> e escolha{" "}
-                  <strong className="text-foreground">&ldquo;Adicionar à Tela de Início (➕)&rdquo;</strong>.
+                  Toque no botão <strong>Compartilhar</strong> e escolha{" "}
+                  <strong className="text-foreground inline-flex items-center gap-1">
+                    <span>&ldquo;Adicionar à Tela de Início&rdquo;</span>
+                    <PixelIcon name="addHome" size={24} className="w-3.5 h-3.5" />
+                  </strong>.
                 </li>
                 <li>
                   Abra o ícone <strong>StudyQuest</strong> criado na sua Tela de Início e toque em{" "}
@@ -398,8 +409,19 @@ export function SettingsSyncModal({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="font-bold">Web Push Nativo (VAPID R$ 0/mês)</div>
-                  <div className="text-muted-foreground">
-                    Status: {subscription ? "✅ Assinado neste aparelho" : "⚪ Ainda não assinado neste navegador"}
+                  <div className="text-muted-foreground inline-flex items-center gap-1.5 mt-0.5">
+                    <span>Status:</span>
+                    {subscription ? (
+                      <>
+                        <PixelIcon name="checkCircle" size={24} className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Assinado neste aparelho</span>
+                      </>
+                    ) : (
+                      <>
+                        <PixelIcon name="circle" size={24} className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span>Ainda não assinado neste navegador</span>
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -426,7 +448,10 @@ export function SettingsSyncModal({
               {/* Horários preferidos */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-border">
                 <label className="space-y-1">
-                  <span className="text-muted-foreground block">⚔️ Lembrete Motivacional:</span>
+                  <span className="text-muted-foreground inline-flex items-center gap-1.5">
+                    <PixelIcon name="quest" size={24} className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Lembrete Motivacional:</span>
+                  </span>
                   <input
                     type="time"
                     value={data.settings.notifications.motivationalTime}
@@ -435,7 +460,10 @@ export function SettingsSyncModal({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-muted-foreground block">🔥 Alerta da Fogueira (se não estudou):</span>
+                  <span className="text-muted-foreground inline-flex items-center gap-1.5">
+                    <PixelIcon name="flame" size={24} className="w-3.5 h-3.5 text-orange-400" />
+                    <span>Alerta da Fogueira (se não estudou):</span>
+                  </span>
                   <input
                     type="time"
                     value={data.settings.notifications.campfireAlertTime}
@@ -460,9 +488,10 @@ export function SettingsSyncModal({
                 <button
                   type="button"
                   onClick={handleTestPush}
-                  className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  🔔 Disparar Push de Teste Agora
+                  <PixelIcon name="bell" size={24} className="w-4 h-4" />
+                  <span>Disparar Push de Teste Agora</span>
                 </button>
               </div>
             </div>
@@ -473,7 +502,10 @@ export function SettingsSyncModal({
         {tab === "cloud" && (
           <div className="space-y-3.5 text-xs">
             <div className="p-3.5 rounded-xl bg-card-elevated border border-border space-y-2">
-              <div className="font-bold">☁️ Sincronização Gratuita PC ↔ iPhone (Supabase)</div>
+              <div className="font-bold flex items-center gap-1.5">
+                <PixelIcon name="cloud" size={24} className="w-4 h-4 text-sky-400" />
+                <span>Sincronização Gratuita PC / iPhone (Supabase)</span>
+              </div>
               <p className="text-muted-foreground leading-relaxed">
                 O StudyQuest funciona 100% offline primeiro. Quando você criar seu projeto gratuito no Supabase, rode o arquivo{" "}
                 <code className="text-emerald-400">supabase/schema.sql</code> no SQL Editor e cole a URL + Anon Key abaixo (ou no{" "}
@@ -524,9 +556,10 @@ export function SettingsSyncModal({
                   type="button"
                   disabled={syncBusy}
                   onClick={handleSyncNow}
-                  className="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer"
+                  className="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  {syncBusy ? "Sincronizando..." : "🔄 Sincronizar Agora (PC ↔ iPhone)"}
+                  <PixelIcon name="sync" size={24} className="w-4 h-4" />
+                  <span>{syncBusy ? "Sincronizando..." : "Sincronizar Agora (PC / iPhone)"}</span>
                 </button>
               </div>
             ) : (
@@ -634,9 +667,10 @@ export function SettingsSyncModal({
               <button
                 type="button"
                 onClick={handleDownloadFullBackup}
-                className="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-bold cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
-                ⬇ Baixar Backup
+                <PixelIcon name="download" size={24} className="w-4 h-4" />
+                <span>Baixar Backup</span>
               </button>
             </div>
 

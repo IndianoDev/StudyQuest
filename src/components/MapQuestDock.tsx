@@ -3,16 +3,6 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowCounterClockwise,
-  ArrowRight,
-  ArrowSquareOut,
-  CaretDown,
-  CaretUp,
-  CheckCircle,
-  LockSimple,
-  Sparkle,
-} from "@phosphor-icons/react";
-import {
   completedLessonIds,
   currentRegionIndex,
   hasValidSummary,
@@ -23,6 +13,7 @@ import {
 import { useStudyQuestStore } from "@/lib/store";
 import type { CourseQuest, LessonStep, Platform } from "@/lib/types";
 import { StepTypeBadge } from "./PlatformBadge";
+import { PixelIcon } from "./ui/icons";
 
 const PLATFORM_BADGE: Record<Platform, { label: string; className: string }> = {
   UDEMY: { label: "Udemy", className: "bg-[#6d28d9] border-[#a78bfa]/60 text-purple-50" },
@@ -149,7 +140,7 @@ export function MapQuestDock({
                     className="h-8 px-2.5 rounded-xl warm-glass-elevated text-xs font-semibold text-amber-200 inline-flex items-center gap-1 hover:underline"
                   >
                     <span>Abrir</span>
-                    <ArrowSquareOut size={13} aria-hidden="true" />
+                    <PixelIcon name="externalLink" size={24} className="w-3.5 h-3.5" />
                   </a>
                 )}
 
@@ -159,7 +150,7 @@ export function MapQuestDock({
                   aria-label="Recolher detalhes da aula"
                   className="w-8 h-8 rounded-xl warm-glass-elevated flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
-                  <CaretDown size={16} weight="bold" aria-hidden="true" />
+                  <PixelIcon name="chevronDown" size={24} className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -169,7 +160,7 @@ export function MapQuestDock({
               <div className="p-3 rounded-xl warm-glass-elevated space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
                   <span className="font-bold text-emerald-300 flex items-center gap-1.5">
-                    <Sparkle size={14} weight="fill" aria-hidden="true" />
+                    <PixelIcon name="sparkles" size={24} className="w-4 h-4" />
                     <span>Resumo de Aprendizado (+25% XP e Ouro)</span>
                   </span>
                   <span className="font-tabular text-[11px] text-amber-300">
@@ -228,13 +219,13 @@ export function MapQuestDock({
                         }`}
                       >
                         {done ? (
-                          <CheckCircle size={17} weight="fill" className="text-emerald-400 shrink-0" aria-hidden="true" />
+                          <PixelIcon name="checkCircle" size={24} className="w-4 h-4 text-emerald-400" />
                         ) : unlocked ? (
                           <span className="w-4 h-4 rounded-full border border-amber-300/60 text-[10px] font-tabular flex items-center justify-center text-amber-200 shrink-0">
                             {order}
                           </span>
                         ) : (
-                          <LockSimple size={16} weight="fill" className="text-stone-400 shrink-0" aria-hidden="true" />
+                          <PixelIcon name="lock" size={24} className="w-4 h-4 text-stone-400" />
                         )}
 
                         <div className="min-w-0 flex-1">
@@ -268,7 +259,7 @@ export function MapQuestDock({
                             className="h-8 px-2 rounded-lg warm-glass-elevated text-[11px] font-semibold text-amber-200 inline-flex items-center gap-1 hover:underline"
                           >
                             <span>Abrir</span>
-                            <ArrowSquareOut size={12} aria-hidden="true" />
+                            <PixelIcon name="externalLink" size={24} className="w-3.5 h-3.5" />
                           </a>
                         )}
 
@@ -280,7 +271,7 @@ export function MapQuestDock({
                             onClick={() => revertLesson(lesson.id)}
                             className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-rose-300 cursor-pointer"
                           >
-                            <ArrowCounterClockwise size={15} aria-hidden="true" />
+                            <PixelIcon name="undo" size={24} className="w-4 h-4" />
                           </button>
                         )}
                       </div>
@@ -309,11 +300,11 @@ export function MapQuestDock({
               <span className="text-xs sm:text-sm font-bold truncate">
                 {region.topic || region.title}
               </span>
-              {detailsOpen ? (
-                <CaretDown size={14} weight="bold" className="text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
-              ) : (
-                <CaretUp size={14} weight="bold" className="text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
-              )}
+              <PixelIcon
+                name={detailsOpen ? "chevronDown" : "chevronUp"}
+                size={24}
+                className="w-4 h-4 text-[var(--text-secondary)]"
+              />
             </button>
 
             {nextRegion ? (
@@ -323,7 +314,7 @@ export function MapQuestDock({
                 className="btn-quest-emerald px-3 py-2 sm:px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer min-h-[38px]"
               >
                 <span>Próxima</span>
-                <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                <PixelIcon name="arrowRight" size={24} className="w-4 h-4" />
               </button>
             ) : (
               <button
@@ -343,15 +334,15 @@ export function MapQuestDock({
               aria-expanded={detailsOpen}
               className="min-w-0 flex-1 flex items-center gap-2 text-left cursor-pointer py-0.5"
             >
-              <LockSimple size={14} weight="fill" className="text-stone-400 shrink-0" aria-hidden="true" />
+              <PixelIcon name="lock" size={24} className="w-4 h-4 text-stone-400" />
               <span className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)] truncate">
                 Bloqueada: {region.topic || region.title}
               </span>
-              {detailsOpen ? (
-                <CaretDown size={14} weight="bold" className="text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
-              ) : (
-                <CaretUp size={14} weight="bold" className="text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
-              )}
+              <PixelIcon
+                name={detailsOpen ? "chevronDown" : "chevronUp"}
+                size={24}
+                className="w-4 h-4 text-[var(--text-secondary)]"
+              />
             </button>
 
             {regions[Math.max(0, activeIdx)] && (
@@ -393,11 +384,11 @@ export function MapQuestDock({
                 {prog.completed}/{prog.total}
               </span>
 
-              {detailsOpen ? (
-                <CaretDown size={14} weight="bold" className="text-amber-300 shrink-0" aria-hidden="true" />
-              ) : (
-                <CaretUp size={14} weight="bold" className="text-amber-300 shrink-0" aria-hidden="true" />
-              )}
+              <PixelIcon
+                name={detailsOpen ? "chevronDown" : "chevronUp"}
+                size={24}
+                className="w-4 h-4 text-amber-300"
+              />
             </button>
 
             {/* Botão Esmeralda sempre inteiro e visível */}

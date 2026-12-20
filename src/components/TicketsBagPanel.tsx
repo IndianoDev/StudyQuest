@@ -3,6 +3,7 @@
 import { streakStatus } from "@/lib/game";
 import { useStudyQuestStore } from "@/lib/store";
 import { PixelRewardSprite } from "./PixelSprites";
+import { PixelIcon } from "./ui/icons";
 
 export function TicketsBagPanel({ onGoToShop }: { onGoToShop: () => void }) {
   const data = useStudyQuestStore((s) => s.data);
@@ -19,7 +20,7 @@ export function TicketsBagPanel({ onGoToShop }: { onGoToShop: () => void }) {
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
           <div>
             <h2 className="text-base font-bold flex items-center gap-2">
-              <span>🎟️</span>
+              <PixelIcon name="tickets" size={24} className="w-5 h-5 text-amber-400" />
               <span>Mochila de Tickets Dourados</span>
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -27,8 +28,9 @@ export function TicketsBagPanel({ onGoToShop }: { onGoToShop: () => void }) {
             </p>
           </div>
           {streak.protectedToday && (
-            <span className="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 text-xs font-bold">
-              🛡️ Escudo da Fogueira Ativo Hoje
+            <span className="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 text-xs font-bold inline-flex items-center gap-1.5">
+              <PixelIcon name="shield" size={24} className="w-4 h-4" />
+              <span>Escudo da Fogueira Ativo Hoje</span>
             </span>
           )}
         </div>
@@ -41,9 +43,10 @@ export function TicketsBagPanel({ onGoToShop }: { onGoToShop: () => void }) {
             <button
               type="button"
               onClick={onGoToShop}
-              className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              🏡 Visitar a Taverna do Descanso
+              <PixelIcon name="tavern" size={24} className="w-4 h-4" />
+              <span>Visitar a Taverna do Descanso</span>
             </button>
           </div>
         ) : (
@@ -61,9 +64,7 @@ export function TicketsBagPanel({ onGoToShop }: { onGoToShop: () => void }) {
                     <div className="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">
                       Ticket Dourado
                     </div>
-                    <div className="text-sm font-bold truncate">
-                      {ticket.icon} {ticket.title}
-                    </div>
+                    <div className="text-sm font-bold truncate">{ticket.title}</div>
                     <div className="text-[11px] text-muted-foreground">
                       Adquirido em {new Date(ticket.purchasedAt).toLocaleDateString("pt-BR")}
                     </div>
@@ -77,9 +78,10 @@ export function TicketsBagPanel({ onGoToShop }: { onGoToShop: () => void }) {
                   <button
                     type="button"
                     onClick={() => activateTicket(ticket.id)}
-                    className="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    ✨ Usar Ticket Hoje
+                    <PixelIcon name="sparkles" size={24} className="w-4 h-4" />
+                    <span>Usar Ticket Hoje</span>
                   </button>
                 </div>
               </div>
@@ -101,10 +103,13 @@ export function TicketsBagPanel({ onGoToShop }: { onGoToShop: () => void }) {
                 className="px-3 py-2 rounded-xl bg-card-elevated/50 border border-border flex flex-wrap items-center justify-between gap-2 text-xs"
               >
                 <div className="flex items-center gap-2">
-                  <span>{ticket.icon}</span>
+                  <PixelIcon name="tickets" size={24} className="w-4 h-4 text-amber-400" />
                   <span className="font-semibold text-muted-foreground line-through">{ticket.title}</span>
                   {ticket.shieldDate && (
-                    <span className="text-[11px] text-emerald-400 font-mono">🛡️ {ticket.shieldDate}</span>
+                    <span className="text-[11px] text-emerald-400 font-mono inline-flex items-center gap-1">
+                      <PixelIcon name="shield" size={24} className="w-3.5 h-3.5" />
+                      <span>{ticket.shieldDate}</span>
+                    </span>
                   )}
                 </div>
                 <span className="text-[11px] text-muted-foreground">

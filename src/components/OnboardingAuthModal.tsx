@@ -2,19 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import {
-  BookBookmark,
-  CheckCircle,
-  Compass,
-  EnvelopeSimple,
-  FileCode,
-  Sparkle,
-  UserCircle,
-  X,
-} from "@phosphor-icons/react";
 import { useStudyQuestStore } from "@/lib/store";
 import { isSupabaseConfigured, signInWithGoogle, signInWithMagicLink } from "@/lib/supabase";
 import type { AvatarVariant } from "@/lib/types";
+import { PixelIcon, type IconName } from "./ui/icons";
 
 type StarterChoice = "confef2026" | "fullcycle" | "import" | "empty";
 
@@ -147,31 +138,31 @@ export function OnboardingAuthModal({
     id: StarterChoice;
     title: string;
     desc: string;
-    Icon: typeof Compass;
+    icon: IconName;
   }> = [
     {
       id: "confef2026",
       title: "CONFEF 2026 — Assistente Administrativo (Do Zero)",
       desc: "Edital verticalizado completo em 7 paradas (74 etapas + questões + simulados).",
-      Icon: BookBookmark,
+      icon: "grimoire",
     },
     {
       id: "fullcycle",
       title: "Trilha FullCycle (Arquitetura & Dev)",
       desc: "Docker, Clean Arch, DDD, Kafka e Kubernetes já mapeados (Udemy & DIO).",
-      Icon: Compass,
+      icon: "compass",
     },
     {
       id: "import",
       title: "Importar JSON",
       desc: "Abre direto o importador do Grimório para colar sua própria grade.",
-      Icon: FileCode,
+      icon: "code",
     },
     {
       id: "empty",
       title: "Começar do zero",
       desc: "Mapa limpo para criar suas próprias paradas, matérias e cursos.",
-      Icon: Sparkle,
+      icon: "sparkles",
     },
   ];
 
@@ -212,7 +203,7 @@ export function OnboardingAuthModal({
               aria-label="Fechar janela"
               className="w-9 h-9 rounded-xl warm-glass-elevated flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
             >
-              <X size={17} weight="bold" />
+              <PixelIcon name="close" size={24} className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -248,11 +239,10 @@ export function OnboardingAuthModal({
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
-                    <EnvelopeSimple
-                      size={16}
-                      weight="duotone"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-                      aria-hidden="true"
+                    <PixelIcon
+                      name="mail"
+                      size={24}
+                      className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
                     />
                     <input
                       id="auth-magic-email"
@@ -306,7 +296,7 @@ export function OnboardingAuthModal({
             {/* Nome */}
             <label className="block space-y-1.5">
               <span className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
-                <UserCircle size={15} weight="duotone" className="text-amber-300" />
+                <PixelIcon name="user" size={24} className="w-4 h-4 text-amber-300" />
                 <span>Como você quer aparecer na fogueira?</span>
               </span>
               <input
@@ -353,11 +343,10 @@ export function OnboardingAuthModal({
                       }`}
                     >
                       {selected && (
-                        <CheckCircle
-                          size={17}
-                          weight="fill"
-                          className="absolute top-2.5 right-2.5 text-emerald-400"
-                          aria-hidden="true"
+                        <PixelIcon
+                          name="checkCircle"
+                          size={24}
+                          className="w-4 h-4 absolute top-2.5 right-2.5 text-emerald-400"
                         />
                       )}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -379,7 +368,7 @@ export function OnboardingAuthModal({
                 Como deseja iniciar sua trilha no mapa 2D?
               </div>
               <div className="space-y-2">
-                {starterOptions.map(({ id, title, desc, Icon }) => {
+                {starterOptions.map(({ id, title, desc, icon }) => {
                   const selected = starterChoice === id;
                   return (
                     <button
@@ -400,7 +389,7 @@ export function OnboardingAuthModal({
                             : "bg-black/30 border-[var(--glass-border)] text-amber-300"
                         }`}
                       >
-                        <Icon size={18} weight="duotone" />
+                        <PixelIcon name={icon} size={24} className="w-5 h-5" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">{title}</div>

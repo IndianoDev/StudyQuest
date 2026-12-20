@@ -1,22 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowsLeftRight,
-  BellRinging,
-  BookOpenText,
-  CloudSun,
-  MapTrifold,
-  MoonStars,
-  SignOut,
-  Storefront,
-  SunDim,
-  Ticket,
-  UsersThree,
-} from "@phosphor-icons/react";
 import { levelInfo, streakStatus } from "@/lib/game";
 import { useStudyQuestStore } from "@/lib/store";
 import { PixelAtlasIcon } from "./PixelAtlasIcon";
+import { PixelIcon, type IconName } from "./ui/icons";
 
 export type MainTab = "map" | "grimoire" | "shop" | "bag";
 export type TimeMode = "auto" | "day" | "sunset" | "night";
@@ -84,11 +72,11 @@ export function HudHeader({
     setEditingTitle(false);
   }
 
-  const navTabs: Array<{ id: MainTab; label: string; Icon: typeof MapTrifold; badge?: number }> = [
-    { id: "map", label: "Mapa", Icon: MapTrifold },
-    { id: "grimoire", label: "Grimório", Icon: BookOpenText },
-    { id: "shop", label: "Taverna", Icon: Storefront },
-    { id: "bag", label: "Tickets", Icon: Ticket, badge: unusedTickets },
+  const navTabs: Array<{ id: MainTab; label: string; icon: IconName; badge?: number }> = [
+    { id: "map", label: "Mapa", icon: "map" },
+    { id: "grimoire", label: "Grimório", icon: "grimoire" },
+    { id: "shop", label: "Taverna", icon: "tavern" },
+    { id: "bag", label: "Tickets", icon: "tickets", badge: unusedTickets },
   ];
 
   return (
@@ -103,7 +91,7 @@ export function HudHeader({
         <div className="flex items-center gap-2 min-w-0 shrink-0">
           <div className="flex items-center gap-1.5">
             <span className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-400/35 flex items-center justify-center shadow-inner">
-              <MapTrifold size={16} weight="duotone" className="text-amber-300" aria-hidden="true" />
+              <PixelIcon name="map" size={24} className="w-4 h-4 text-amber-300" />
             </span>
             <span className="text-sm font-extrabold tracking-tight">StudyQuest</span>
           </div>
@@ -179,7 +167,7 @@ export function HudHeader({
               streak.protectedToday
                 ? "Dia Livre ativo! Fogueira protegida por 24h"
                 : receivedReactionsToday > 0
-                  ? `Fogueira de ${streak.count} dias · ${receivedReactionsToday} amigo(s) enviaram 🔥 hoje!`
+                  ? `Fogueira de ${streak.count} dias · ${receivedReactionsToday} amigo(s) enviaram incentivo hoje!`
                   : "Dias seguidos mantendo sua fogueira acesa"
             }
             className={`px-2 py-1.5 rounded-xl flex items-center gap-1 text-xs font-bold ${
@@ -200,7 +188,7 @@ export function HudHeader({
             aria-label="Seções principais"
             className="hidden lg:flex items-center gap-1 pl-1 border-l border-[var(--glass-border)]"
           >
-            {navTabs.map(({ id, label, Icon, badge }) => {
+            {navTabs.map(({ id, label, icon, badge }) => {
               const active = activeTab === id;
               return (
                 <button
@@ -214,7 +202,7 @@ export function HudHeader({
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5"
                   }`}
                 >
-                  <Icon size={15} weight={active ? "fill" : "duotone"} aria-hidden="true" />
+                  <PixelIcon name={icon} size={24} className="w-4 h-4" />
                   <span>{label}</span>
                   {typeof badge === "number" && badge > 0 && (
                     <span className="px-1.5 rounded-full bg-amber-400 text-stone-950 font-tabular text-[10px] font-extrabold">
@@ -242,7 +230,7 @@ export function HudHeader({
                 aria-hidden="true"
                 className="w-5 h-5 object-contain pixel-canvas"
               />
-              <ArrowsLeftRight size={12} weight="bold" className="text-amber-300" aria-hidden="true" />
+              <PixelIcon name="swap" size={24} className="w-3.5 h-3.5 text-amber-300" />
             </button>
 
             {visitorsCount > 0 && activeTab === "map" && (
@@ -250,7 +238,7 @@ export function HudHeader({
                 title={`${visitorsCount} aventureiro(s) estudando na sua fogueira hoje`}
                 className="h-8 px-2 rounded-xl pill-shield text-[11px] font-tabular font-bold flex items-center gap-1"
               >
-                <UsersThree size={14} weight="duotone" aria-hidden="true" />
+                <PixelIcon name="users" size={24} className="w-3.5 h-3.5" />
                 <span>{visitorsCount}</span>
               </span>
             )}
@@ -263,7 +251,7 @@ export function HudHeader({
                 aria-label={`Alternar iluminação do mapa 2D (${TIME_LABELS[timeMode]})`}
                 className="w-8 h-8 rounded-xl warm-glass-elevated text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center transition cursor-pointer"
               >
-                <CloudSun size={16} weight="duotone" className="text-amber-300" aria-hidden="true" />
+                <PixelIcon name="weather" size={24} className="w-4 h-4 text-amber-300" />
               </button>
             )}
 
@@ -274,7 +262,7 @@ export function HudHeader({
               title={lightMode ? "Modo Noturno Quente" : "Modo Pergaminho Claro"}
               className="w-8 h-8 rounded-xl warm-glass-elevated flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
             >
-              {lightMode ? <MoonStars size={16} weight="duotone" /> : <SunDim size={16} weight="duotone" />}
+              <PixelIcon name={lightMode ? "moon" : "sun"} size={24} className="w-4 h-4" />
             </button>
 
             <button
@@ -284,7 +272,7 @@ export function HudHeader({
               title={cloudConnected ? "Conta conectada · Push & Sincronização" : "Entrar na nuvem / Push & Backup"}
               className="relative w-8 h-8 rounded-xl warm-glass-elevated flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
             >
-              <BellRinging size={16} weight="duotone" />
+              <PixelIcon name="bell" size={24} className="w-4 h-4" />
               <span
                 className={`absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full ${
                   cloudConnected ? "bg-emerald-400" : "bg-amber-400"
@@ -300,7 +288,7 @@ export function HudHeader({
                 title={cloudConnected ? "Sair da conta" : "Sair / Trocar usuário ou trilha inicial"}
                 className="w-8 h-8 rounded-xl warm-glass-elevated hover:border-rose-400/50 hover:text-rose-300 text-[var(--text-secondary)] flex items-center justify-center transition cursor-pointer"
               >
-                <SignOut size={15} weight="duotone" aria-hidden="true" />
+                <PixelIcon name="signOut" size={24} className="w-4 h-4" />
               </button>
             )}
           </div>
@@ -369,7 +357,7 @@ export function HudHeader({
                 title={`Iluminação: ${TIME_LABELS[timeMode]}`}
                 className="w-7 h-7 rounded-lg warm-glass-elevated flex items-center justify-center cursor-pointer"
               >
-                <CloudSun size={15} weight="duotone" className="text-amber-300" aria-hidden="true" />
+                <PixelIcon name="weather" size={24} className="w-4 h-4 text-amber-300" />
               </button>
             )}
 
@@ -379,7 +367,7 @@ export function HudHeader({
               aria-label="Abrir configurações de Push e Nuvem"
               className="relative w-7 h-7 rounded-lg warm-glass-elevated flex items-center justify-center cursor-pointer"
             >
-              <BellRinging size={15} weight="duotone" aria-hidden="true" />
+              <PixelIcon name="bell" size={24} className="w-4 h-4" />
               <span
                 className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${
                   cloudConnected ? "bg-emerald-400" : "bg-amber-400"
@@ -395,7 +383,7 @@ export function HudHeader({
                 title={cloudConnected ? "Sair da conta" : "Sair / Trocar usuário"}
                 className="w-7 h-7 rounded-lg warm-glass-elevated text-[var(--text-secondary)] hover:text-rose-300 flex items-center justify-center cursor-pointer"
               >
-                <SignOut size={15} weight="duotone" aria-hidden="true" />
+                <PixelIcon name="signOut" size={24} className="w-4 h-4" />
               </button>
             )}
           </div>
@@ -432,7 +420,7 @@ export function HudHeader({
         aria-label="Navegação secundária tablet"
         className="hidden md:flex lg:hidden items-center gap-1.5 pt-2 mt-2 border-t border-[var(--glass-border)]"
       >
-        {navTabs.map(({ id, label, Icon, badge }) => {
+        {navTabs.map(({ id, label, icon, badge }) => {
           const active = activeTab === id;
           return (
             <button
@@ -443,7 +431,7 @@ export function HudHeader({
                 active ? "pill-nav-active" : "text-[var(--text-secondary)]"
               }`}
             >
-              <Icon size={15} weight={active ? "fill" : "duotone"} />
+              <PixelIcon name={icon} size={24} className="w-4 h-4" />
               <span>{label}</span>
               {typeof badge === "number" && badge > 0 && (
                 <span className="px-1.5 rounded-full bg-amber-400 text-stone-950 font-tabular text-[10px] font-extrabold">

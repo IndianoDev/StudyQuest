@@ -4,15 +4,16 @@ import { useState } from "react";
 import { useStudyQuestStore } from "@/lib/store";
 import type { ShopSpecial, SpriteType } from "@/lib/types";
 import { PixelRewardSprite } from "./PixelSprites";
+import { PixelIcon } from "./ui/icons";
 
 const SPRITE_OPTIONS: Array<{ sprite: SpriteType; icon: string; label: string }> = [
-  { sprite: "burger", icon: "🍔", label: "Lanche / Delivery" },
-  { sprite: "gamepad", icon: "🎮", label: "Gameplay" },
-  { sprite: "movie", icon: "🍿", label: "Filme / Série" },
-  { sprite: "hammock", icon: "🛋️", label: "Dia Livre / Descanso" },
-  { sprite: "book", icon: "📚", label: "Livro / Mangá" },
-  { sprite: "coffee", icon: "☕", label: "Café / Saída" },
-  { sprite: "gift", icon: "🎁", label: "Prêmio Especial" },
+  { sprite: "burger", icon: "food", label: "Lanche / Delivery" },
+  { sprite: "gamepad", icon: "gamepad", label: "Gameplay" },
+  { sprite: "movie", icon: "movie", label: "Filme / Série" },
+  { sprite: "hammock", icon: "rest", label: "Dia Livre / Descanso" },
+  { sprite: "book", icon: "grimoire", label: "Livro / Mangá" },
+  { sprite: "coffee", icon: "coffee", label: "Café / Saída" },
+  { sprite: "gift", icon: "gift", label: "Prêmio Especial" },
 ];
 
 export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
@@ -58,11 +59,16 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
           <div>
             <h2 className="text-base font-bold flex items-center gap-2">
-              <span>🏡</span>
+              <PixelIcon name="tavern" size={24} className="w-5 h-5 text-amber-400" />
               <span>Taverna do Descanso · Recompensas Reais</span>
             </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Troque seu <strong>Ouro (🪙)</strong> por prêmios sem culpa — seu <strong>XP e Nível</strong> nunca diminuem!
+            <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap items-center gap-1">
+              <span>Troque seu</span>
+              <strong className="inline-flex items-center gap-1 text-foreground">
+                <PixelIcon name="coin" size={24} className="w-3.5 h-3.5 text-amber-400" />
+                <span>Ouro</span>
+              </strong>
+              <span>por prêmios sem culpa — seu <strong>XP e Nível</strong> nunca diminuem!</span>
             </p>
           </div>
 
@@ -71,9 +77,10 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
               <button
                 type="button"
                 onClick={onGoToBag}
-                className="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/35 text-xs font-semibold cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/35 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
-                🎟️ Ver Mochila ({activeTicketsCount})
+                <PixelIcon name="tickets" size={24} className="w-4 h-4" />
+                <span>Ver Mochila ({activeTicketsCount})</span>
               </button>
             )}
             <button
@@ -112,7 +119,10 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
                   onChange={(e) => setCost(Number(e.target.value))}
                   className="w-full px-3 py-2 rounded-xl bg-card border border-border text-xs font-mono"
                 />
-                <span className="text-xs text-amber-400 font-semibold shrink-0">🪙 Ouro</span>
+                <span className="text-xs text-amber-400 font-semibold shrink-0 inline-flex items-center gap-1">
+                  <PixelIcon name="coin" size={24} className="w-4 h-4" />
+                  <span>Ouro</span>
+                </span>
               </div>
               <input
                 type="text"
@@ -122,13 +132,14 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
                 className="px-3 py-2 rounded-xl bg-card border border-border text-xs sm:col-span-2"
               />
               <select
+                aria-label="Arte do prêmio"
                 value={spriteIdx}
                 onChange={(e) => setSpriteIdx(Number(e.target.value))}
                 className="px-3 py-2 rounded-xl bg-card border border-border text-xs"
               >
                 {SPRITE_OPTIONS.map((opt, idx) => (
                   <option key={opt.sprite} value={idx}>
-                    {opt.icon} Arte: {opt.label}
+                    Arte: {opt.label}
                   </option>
                 ))}
               </select>
@@ -142,7 +153,8 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
                   onChange={(e) => setSpecial(e.target.checked ? "shield" : "normal")}
                   className="accent-emerald-500"
                 />
-                <span>🛡️ Este prêmio ativa o Escudo da Fogueira por 24h (Dia Livre)</span>
+                <PixelIcon name="shield" size={24} className="w-4 h-4 text-emerald-400" />
+                <span>Este prêmio ativa o Escudo da Fogueira por 24h (Dia Livre)</span>
               </label>
 
               <div className="flex items-center gap-2">
@@ -186,26 +198,26 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
 
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-start justify-between gap-1.5">
-                      <div className="text-sm font-bold leading-snug">
-                        {item.icon} {item.title}
-                      </div>
+                      <div className="text-sm font-bold leading-snug">{item.title}</div>
                       <button
                         type="button"
                         title="Remover item da loja"
+                        aria-label={`Remover ${item.title} da Taverna`}
                         onClick={() => {
                           if (window.confirm(`Remover "${item.title}" da Taverna?`)) {
                             deleteShopItem(item.id);
                           }
                         }}
-                        className="text-xs text-muted-foreground hover:text-rose-400 px-1 cursor-pointer"
+                        className="text-muted-foreground hover:text-rose-400 p-1 cursor-pointer flex items-center justify-center"
                       >
-                        ✕
+                        <PixelIcon name="close" size={24} className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
                     {item.special === "shield" && (
-                      <span className="inline-block text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">
-                        🛡️ Protege Fogueira + Pausa Cobranças
+                      <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">
+                        <PixelIcon name="shield" size={24} className="w-3 h-3" />
+                        <span>Protege Fogueira + Pausa Cobranças</span>
                       </span>
                     )}
 
@@ -246,7 +258,7 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
                           }}
                           className="w-20 px-2 py-1 rounded bg-card border border-amber-500 text-xs font-mono"
                         />
-                        <span className="text-xs">🪙</span>
+                        <PixelIcon name="coin" size={24} className="w-4 h-4 text-amber-400" />
                       </div>
                     ) : (
                       <button
@@ -256,9 +268,10 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
                           setDraftCost(item.cost);
                           setEditingCostId(item.id);
                         }}
-                        className="text-xs font-mono font-bold text-amber-400 hover:underline cursor-pointer"
+                        className="text-xs font-mono font-bold text-amber-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
                       >
-                        🪙 {item.cost} Ouro
+                        <PixelIcon name="coin" size={24} className="w-4 h-4" />
+                        <span>{item.cost} Ouro</span>
                       </button>
                     )}
 
@@ -266,13 +279,23 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
                       type="button"
                       disabled={!canAfford}
                       onClick={() => buyShopItem(item.id)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer ${
                         canAfford
                           ? "bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm"
                           : "bg-card text-muted-foreground opacity-60 cursor-not-allowed"
                       }`}
                     >
-                      {canAfford ? "Comprar Ticket 🎟️" : `Faltam ${item.cost - data.profile.gold} 🪙`}
+                      {canAfford ? (
+                        <>
+                          <PixelIcon name="tickets" size={24} className="w-4 h-4" />
+                          <span>Comprar Ticket</span>
+                        </>
+                      ) : (
+                        <>
+                          <PixelIcon name="coin" size={24} className="w-3.5 h-3.5" />
+                          <span>Faltam {item.cost - data.profile.gold} Ouro</span>
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>

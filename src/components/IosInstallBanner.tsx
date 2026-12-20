@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useStudyQuestStore } from "@/lib/store";
+import { PixelIcon } from "./ui/icons";
 
 export function IosInstallBanner({ onOpenGuide }: { onOpenGuide: () => void }) {
   const dismissed = useStudyQuestStore((s) => s.data.settings.installHintDismissed);
@@ -21,17 +22,19 @@ export function IosInstallBanner({ onOpenGuide }: { onOpenGuide: () => void }) {
   return (
     <div className="rounded-2xl bg-gradient-to-r from-emerald-500/15 via-card to-amber-500/10 border border-emerald-500/35 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
-        <span className="text-base shrink-0">📱</span>
+        <PixelIcon name="smartphone" size={24} className="w-5 h-5 text-emerald-400" />
         <p className="leading-snug">
           {isIOS ? (
             <>
               <strong>Instale no seu iPhone:</strong> toque em{" "}
-              <span className="px-1.5 py-0.5 rounded bg-card-elevated border border-border font-semibold">
-                Compartilhar ⎋
+              <span className="px-1.5 py-0.5 rounded bg-card-elevated border border-border font-semibold inline-flex items-center gap-1">
+                <span>Compartilhar</span>
+                <PixelIcon name="externalLink" size={24} className="w-3 h-3" />
               </span>{" "}
               no Safari e depois em{" "}
-              <span className="px-1.5 py-0.5 rounded bg-card-elevated border border-border font-semibold">
-                Adicionar à Tela de Início ➕
+              <span className="px-1.5 py-0.5 rounded bg-card-elevated border border-border font-semibold inline-flex items-center gap-1">
+                <span>Adicionar à Tela de Início</span>
+                <PixelIcon name="addHome" size={24} className="w-3 h-3" />
               </span>{" "}
               para tela cheia e Push!
             </>
@@ -57,10 +60,11 @@ export function IosInstallBanner({ onOpenGuide }: { onOpenGuide: () => void }) {
             dismissInstallHint();
             setHiddenNow(true);
           }}
-          className="px-2 py-1 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
+          aria-label="Ocultar aviso de instalação"
+          className="p-1 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer flex items-center justify-center"
           title="Ocultar aviso"
         >
-          ✕
+          <PixelIcon name="close" size={24} className="w-4 h-4" />
         </button>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { completedLessonIds, DEFAULT_REWARDS, regionProgress, STEP_TYPE_LABEL } 
 import { useStudyQuestStore } from "@/lib/store";
 import type { Campaign, Platform, StepType } from "@/lib/types";
 import { PlatformBadge, StepTypeBadge } from "./PlatformBadge";
+import { PixelIcon } from "./ui/icons";
 
 const SAMPLE_JSON_TEMPLATE = JSON.stringify(
   {
@@ -174,11 +175,11 @@ export function GrimoirePanel({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold flex items-center gap-2">
-              <span>📖</span>
+              <PixelIcon name="grimoire" size={24} className="w-5 h-5 text-amber-400" />
               <span>Grimório de Trilhas & Caderno do Arquiteto</span>
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Monte sua ementa FullCycle com cursos da Udemy e DIO, cole aulas em lote e revise seus aprendizados.
+              Monte sua trilha personalizada com cursos da Udemy, DIO ou concursos, cole aulas em lote e revise seus aprendizados.
             </p>
           </div>
 
@@ -189,7 +190,8 @@ export function GrimoirePanel({
               onChange={toggleFreeRoam}
               className="accent-emerald-500 rounded"
             />
-            <span>🧭 Exploração Livre (destravar todas as regiões)</span>
+            <PixelIcon name="compass" size={24} className="w-4 h-4 text-emerald-400" />
+            <span>Exploração Livre (destravar todas as regiões)</span>
           </label>
         </div>
 
@@ -197,35 +199,38 @@ export function GrimoirePanel({
           <button
             type="button"
             onClick={() => setSubTab("builder")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition inline-flex items-center gap-1.5 cursor-pointer ${
               subTab === "builder"
                 ? "bg-emerald-700 text-white shadow-sm"
                 : "bg-card-elevated text-muted-foreground hover:text-foreground"
             }`}
           >
-            🛠️ Editor da Trilha ({data.campaign.regions.length} paradas)
+            <PixelIcon name="tools" size={24} className="w-4 h-4" />
+            <span>Editor da Trilha ({data.campaign.regions.length} paradas)</span>
           </button>
           <button
             type="button"
             onClick={() => setSubTab("notebook")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition inline-flex items-center gap-1.5 cursor-pointer ${
               subTab === "notebook"
                 ? "bg-emerald-700 text-white shadow-sm"
                 : "bg-card-elevated text-muted-foreground hover:text-foreground"
             }`}
           >
-            ✍️ Caderno de Revisão ({data.logs.filter((l) => l.summary).length} resumos)
+            <PixelIcon name="pencil" size={24} className="w-4 h-4" />
+            <span>Caderno de Revisão ({data.logs.filter((l) => l.summary).length} resumos)</span>
           </button>
           <button
             type="button"
             onClick={() => setSubTab("import")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition inline-flex items-center gap-1.5 cursor-pointer ${
               subTab === "import"
                 ? "bg-emerald-700 text-white shadow-sm"
                 : "bg-card-elevated text-muted-foreground hover:text-foreground"
             }`}
           >
-            📦 Importar / Exportar JSON
+            <PixelIcon name="archive" size={24} className="w-4 h-4" />
+            <span>Importar / Exportar JSON</span>
           </button>
         </div>
       </div>
@@ -271,9 +276,10 @@ export function GrimoirePanel({
                     loadPresetCampaign("confef2026");
                   }
                 }}
-                className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 font-semibold transition cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 font-semibold transition inline-flex items-center gap-1.5 cursor-pointer"
               >
-                📚 CONFEF 2026 — Assistente Adm. (Do Zero)
+                <PixelIcon name="grimoire" size={24} className="w-4 h-4" />
+                <span>CONFEF 2026 — Assistente Adm. (Do Zero)</span>
               </button>
               <button
                 type="button"
@@ -286,9 +292,10 @@ export function GrimoirePanel({
                     loadPresetCampaign("fullcycle");
                   }
                 }}
-                className="px-3 py-1.5 rounded-xl bg-card-elevated hover:border-emerald-500/40 text-foreground border border-border font-semibold transition cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-card-elevated hover:border-emerald-500/40 text-foreground border border-border font-semibold transition inline-flex items-center gap-1.5 cursor-pointer"
               >
-                ⚔️ Arquiteto FullCycle (Dev)
+                <PixelIcon name="quest" size={24} className="w-4 h-4 text-emerald-400" />
+                <span>Arquiteto FullCycle (Dev)</span>
               </button>
             </div>
           </div>
@@ -471,7 +478,10 @@ export function GrimoirePanel({
 
                           {/* Link externo do curso (Udemy / DIO) */}
                           <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-muted-foreground shrink-0">🔗 Link do curso:</span>
+                            <span className="text-[11px] text-muted-foreground shrink-0 inline-flex items-center gap-1">
+                              <PixelIcon name="link" size={24} className="w-3.5 h-3.5" />
+                              <span>Link do curso:</span>
+                            </span>
                             <input
                               type="url"
                               aria-label={`Link externo do curso ${course.title}`}
@@ -497,9 +507,10 @@ export function GrimoirePanel({
                                 <button
                                   type="button"
                                   onClick={() => setBulkMode((v) => !v)}
-                                  className="text-[11px] text-amber-400 underline cursor-pointer"
+                                  className="text-[11px] text-amber-400 underline inline-flex items-center gap-1 cursor-pointer"
                                 >
-                                  {bulkMode ? "Mudar para aula única" : "📋 Colar várias aulas em lote"}
+                                  {!bulkMode && <PixelIcon name="clipboard" size={24} className="w-3.5 h-3.5" />}
+                                  <span>{bulkMode ? "Mudar para aula única" : "Colar várias aulas em lote"}</span>
                                 </button>
                               </div>
 
@@ -515,7 +526,7 @@ export function GrimoirePanel({
                                     className="w-full p-2.5 rounded-lg bg-card border border-border text-xs font-mono"
                                   />
                                   <p className="text-[11px] text-muted-foreground">
-                                    Use <code className="text-amber-400">[BOSS]</code> para Projetos (+150 XP / +120 🪙)
+                                    Use <code className="text-amber-400">[BOSS]</code> para Projetos (+150 XP / +120 Ouro)
                                     ou <code className="text-teal-400">[QUIZ]</code> para Quizzes.
                                   </p>
                                 </div>
@@ -530,13 +541,14 @@ export function GrimoirePanel({
                                     className="px-2.5 py-1.5 rounded-lg bg-card border border-border text-xs sm:col-span-2"
                                   />
                                   <select
+                                    aria-label="Tipo de etapa"
                                     value={lessonType}
                                     onChange={(e) => setLessonType(e.target.value as StepType)}
                                     className="px-2.5 py-1.5 rounded-lg bg-card border border-border text-xs"
                                   >
                                     {(["LESSON", "QUIZ", "BOSS_PROJECT"] as StepType[]).map((st) => (
                                       <option key={st} value={st}>
-                                        {STEP_TYPE_LABEL[st]} (+{DEFAULT_REWARDS[st].xp}XP / +{DEFAULT_REWARDS[st].gold}🪙)
+                                        {STEP_TYPE_LABEL[st]} (+{DEFAULT_REWARDS[st].xp} XP / +{DEFAULT_REWARDS[st].gold} Ouro)
                                       </option>
                                     ))}
                                   </select>
@@ -583,7 +595,11 @@ export function GrimoirePanel({
                                     className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-card-elevated/70 text-xs"
                                   >
                                     <div className="flex items-center gap-2 min-w-0">
-                                      <span>{done ? "✅" : "⚔️"}</span>
+                                      {done ? (
+                                        <PixelIcon name="checkCircle" size={24} className="w-4 h-4 text-emerald-400" />
+                                      ) : (
+                                        <PixelIcon name="quest" size={24} className="w-4 h-4 text-amber-400" />
+                                      )}
                                       <span className={`truncate ${done ? "line-through text-muted-foreground" : ""}`}>
                                         {lesson.title}
                                       </span>
@@ -591,14 +607,18 @@ export function GrimoirePanel({
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0">
                                       <span className="font-mono text-[11px] text-emerald-400">+{lesson.xpReward}XP</span>
-                                      <span className="font-mono text-[11px] text-amber-400">+{lesson.goldReward}🪙</span>
+                                      <span className="font-mono text-[11px] text-amber-400 inline-flex items-center gap-0.5">
+                                        <span>+{lesson.goldReward}</span>
+                                        <PixelIcon name="coin" size={24} className="w-3.5 h-3.5" />
+                                      </span>
                                       <button
                                         type="button"
                                         title="Remover aula"
+                                        aria-label={`Remover aula ${lesson.title}`}
                                         onClick={() => deleteLesson(region.id, course.id, lesson.id)}
-                                        className="text-muted-foreground hover:text-rose-400 px-1 cursor-pointer"
+                                        className="text-muted-foreground hover:text-rose-400 p-1 cursor-pointer flex items-center justify-center"
                                       >
-                                        ✕
+                                        <PixelIcon name="close" size={24} className="w-3.5 h-3.5" />
                                       </button>
                                     </div>
                                   </div>
@@ -618,15 +638,16 @@ export function GrimoirePanel({
                           <div className="text-xs font-bold">Novo Curso nesta Região</div>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <select
+                              aria-label="Plataforma do curso"
                               value={coursePlatform}
                               onChange={(e) => setCoursePlatform(e.target.value as Platform)}
                               className="px-2.5 py-1.5 rounded-lg bg-card-elevated border border-border text-xs font-semibold"
                             >
-                              <option value="UDEMY">🎓 Udemy</option>
-                              <option value="DIO">🎓 DIO</option>
-                              <option value="YOUTUBE">▶️ YouTube</option>
-                              <option value="DOCS">📚 Docs / Livro</option>
-                              <option value="OUTRO">✨ Outro</option>
+                              <option value="UDEMY">Udemy</option>
+                              <option value="DIO">DIO</option>
+                              <option value="YOUTUBE">YouTube</option>
+                              <option value="DOCS">Docs / Livro</option>
+                              <option value="OUTRO">Outro</option>
                             </select>
                             <input
                               type="text"
@@ -683,7 +704,10 @@ export function GrimoirePanel({
         <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold">✍️ Diário de Aprendizado & Revisão</h3>
+              <h3 className="text-sm font-bold flex items-center gap-1.5">
+                <PixelIcon name="pencil" size={24} className="w-4 h-4 text-amber-400" />
+                <span>Diário de Aprendizado & Revisão</span>
+              </h3>
               <p className="text-xs text-muted-foreground">
                 Escrever 2 linhas sobre cada aula garante <strong>+25% de XP e Ouro</strong> — mesmo se você adicionar depois!
               </p>
@@ -716,7 +740,10 @@ export function GrimoirePanel({
                       </div>
                       <div className="flex items-center gap-2 text-[11px] font-mono">
                         <span className="text-emerald-400">+{log.xpEarned} XP</span>
-                        <span className="text-amber-400">+{log.goldEarned} 🪙</span>
+                        <span className="text-amber-400 inline-flex items-center gap-0.5">
+                          <span>+{log.goldEarned}</span>
+                          <PixelIcon name="coin" size={24} className="w-3.5 h-3.5" />
+                        </span>
                       </div>
                     </div>
 
@@ -788,9 +815,12 @@ export function GrimoirePanel({
         <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold">📦 Importador Rápido de Ementa (JSON)</h3>
+              <h3 className="text-sm font-bold flex items-center gap-1.5">
+                <PixelIcon name="archive" size={24} className="w-4 h-4 text-amber-400" />
+                <span>Importador Rápido de Ementa (JSON)</span>
+              </h3>
               <p className="text-xs text-muted-foreground">
-                Quando montarmos sua grade FullCycle personalizada com seus cursos da Udemy e DIO, cole o JSON abaixo para carregar tudo em 1 clique!
+                Cole o JSON da sua trilha personalizada abaixo para carregar todas as paradas e aulas em 1 clique!
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -804,9 +834,10 @@ export function GrimoirePanel({
               <button
                 type="button"
                 onClick={handleExportCampaign}
-                className="px-3 py-1.5 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
-                ⬇ Baixar Trilha Atual
+                <PixelIcon name="download" size={24} className="w-4 h-4" />
+                <span>Baixar Trilha Atual</span>
               </button>
             </div>
           </div>

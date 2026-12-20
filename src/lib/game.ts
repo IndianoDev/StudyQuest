@@ -343,7 +343,7 @@ export function purchase(
   const item = data.shop.find((s) => s.id === shopItemId);
   if (!item) return { error: "Item não encontrado na Taverna." };
   if (data.profile.gold < item.cost) {
-    return { error: `Faltam ${item.cost - data.profile.gold} 🪙 para este prêmio.` };
+    return { error: `Faltam ${item.cost - data.profile.gold} Ouro para este prêmio.` };
   }
   const ticket: RewardTicket = {
     id: uid(),

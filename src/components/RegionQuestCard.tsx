@@ -11,6 +11,7 @@ import {
 } from "@/lib/game";
 import { useStudyQuestStore } from "@/lib/store";
 import { PlatformBadge, StepTypeBadge } from "./PlatformBadge";
+import { PixelIcon } from "./ui/icons";
 
 export function RegionQuestCard({
   onSpawnParticle,
@@ -60,7 +61,7 @@ export function RegionQuestCard({
   function handleConfirmCompletion(lessonId: string) {
     const reward = finishLesson(lessonId, summaryDraft);
     if (reward) {
-      onSpawnParticle(`✨ +${reward.totalXp} XP  ·  +${reward.totalGold} 🪙`);
+      onSpawnParticle(`+${reward.totalXp} XP  ·  +${reward.totalGold} Ouro`);
     }
     setActiveLessonPrompt(null);
     setSummaryDraft("");
@@ -79,15 +80,19 @@ export function RegionQuestCard({
               {region.title}: <span className="text-muted-foreground font-medium">{region.topic}</span>
             </h2>
             {prog.isComplete && (
-              <span className="text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">
-                Região Dominada ✨
+              <span className="text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold inline-flex items-center gap-1">
+                <PixelIcon name="sparkles" size={24} className="w-3.5 h-3.5" />
+                <span>Região Dominada</span>
               </span>
             )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            {unlocked
-              ? "Assista na plataforma, anote 2 linhas do que aprendeu para ganhar +25% de bônus e avance pelo vale!"
-              : "🔒 Conclua a parada anterior da estrada (ou ative Exploração Livre no Grimório) para liberar esta região."}
+          <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+            {!unlocked && <PixelIcon name="lock" size={24} className="w-3.5 h-3.5 text-muted-foreground" />}
+            <span>
+              {unlocked
+                ? "Assista na plataforma, anote 2 linhas do que aprendeu para ganhar +25% de bônus e avance pelo vale!"
+                : "Conclua a parada anterior da estrada (ou ative Exploração Livre no Grimório) para liberar esta região."}
+            </span>
           </p>
         </div>
 
@@ -143,7 +148,7 @@ export function RegionQuestCard({
                     className="text-xs text-emerald-400 hover:underline font-semibold inline-flex items-center gap-1"
                   >
                     <span>Ir para Curso</span>
-                    <span>↗</span>
+                    <PixelIcon name="externalLink" size={24} className="w-3.5 h-3.5" />
                   </a>
                 )}
               </div>
@@ -174,7 +179,15 @@ export function RegionQuestCard({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2.5">
                         <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                          <span className="mt-0.5 text-sm">{done ? "✅" : unlocked ? "⚔️" : "🔒"}</span>
+                          <span className="mt-0.5">
+                            {done ? (
+                              <PixelIcon name="checkCircle" size={24} className="w-4 h-4 text-emerald-400" />
+                            ) : unlocked ? (
+                              <PixelIcon name="quest" size={24} className="w-4 h-4 text-amber-400" />
+                            ) : (
+                              <PixelIcon name="lock" size={24} className="w-4 h-4 text-muted-foreground" />
+                            )}
+                          </span>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span
@@ -192,8 +205,9 @@ export function RegionQuestCard({
                                 +{done && log ? log.xpEarned : lesson.xpReward} XP
                               </span>
                               <span>·</span>
-                              <span className="text-amber-400 font-mono font-semibold">
-                                +{done && log ? log.goldEarned : lesson.goldReward} Ouro 🪙
+                              <span className="text-amber-400 font-mono font-semibold inline-flex items-center gap-1">
+                                <span>+{done && log ? log.goldEarned : lesson.goldReward} Ouro</span>
+                                <PixelIcon name="coin" size={24} className="w-3.5 h-3.5" />
                               </span>
                               {deepLink && (
                                 <>
@@ -202,9 +216,10 @@ export function RegionQuestCard({
                                     href={deepLink}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-sky-400 hover:underline font-medium"
+                                    className="text-sky-400 hover:underline font-medium inline-flex items-center gap-1"
                                   >
-                                    Abrir aula ↗
+                                    <span>Abrir aula</span>
+                                    <PixelIcon name="externalLink" size={24} className="w-3 h-3" />
                                   </a>
                                 </>
                               )}
@@ -258,13 +273,18 @@ export function RegionQuestCard({
                       {isPromptOpen && !done && (
                         <div className="pt-2.5 border-t border-border space-y-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-                            <span className="font-semibold text-emerald-400">
-                              ✍️ Bônus de Aprendizado Real (+25% XP & Ouro):
+                            <span className="font-semibold text-emerald-400 inline-flex items-center gap-1.5">
+                              <PixelIcon name="pencil" size={24} className="w-4 h-4" />
+                              <span>Bônus de Aprendizado Real (+25% XP & Ouro):</span>
                             </span>
-                            <span className="font-mono text-[11px]">
-                              Ganho:{" "}
-                              <strong className="text-emerald-400">+{previewXp} XP</strong> ·{" "}
-                              <strong className="text-amber-400">+{previewGold} 🪙</strong>
+                            <span className="font-mono text-[11px] inline-flex items-center gap-1">
+                              <span>Ganho:</span>
+                              <strong className="text-emerald-400">+{previewXp} XP</strong>
+                              <span>·</span>
+                              <strong className="text-amber-400 inline-flex items-center gap-0.5">
+                                <span>+{previewGold}</span>
+                                <PixelIcon name="coin" size={24} className="w-3.5 h-3.5" />
+                              </strong>
                             </span>
                           </div>
                           <textarea
@@ -285,9 +305,10 @@ export function RegionQuestCard({
                             <button
                               type="button"
                               onClick={() => handleConfirmCompletion(lesson.id)}
-                              className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow cursor-pointer"
+                              className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow inline-flex items-center gap-1.5 cursor-pointer"
                             >
-                              {withBonus ? "Confirmar com Bônus (+25%) ✨" : "Concluir Rápido"}
+                              {withBonus && <PixelIcon name="sparkles" size={24} className="w-3.5 h-3.5" />}
+                              <span>{withBonus ? "Confirmar com Bônus (+25%)" : "Concluir Rápido"}</span>
                             </button>
                           </div>
                         </div>

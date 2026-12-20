@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, CheckCircle, Fire, LockSimple, X } from "@phosphor-icons/react";
 import {
   campStage,
   completedLessonIds,
@@ -16,6 +15,7 @@ import { useStudyQuestStore } from "@/lib/store";
 import type { CampfireVisitor, Platform, RegionModule } from "@/lib/types";
 import type { TimeMode } from "./HudHeader";
 import { PixelAtlasIcon } from "./PixelAtlasIcon";
+import { PixelIcon } from "./ui/icons";
 
 export interface FloatingMapParticle {
   id: string;
@@ -974,7 +974,7 @@ export function WorldMap2D({
                     aria-label="Fechar card do amigo"
                     className="w-7 h-7 rounded-lg warm-glass-elevated flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
                   >
-                    <X size={13} weight="bold" />
+                    <PixelIcon name="close" size={24} className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
@@ -1001,12 +1001,12 @@ export function WorldMap2D({
                 >
                   {activeVisitor.visitor.reactedByMe ? (
                     <>
-                      <Check size={14} weight="bold" />
+                      <PixelIcon name="check" size={24} className="w-4 h-4" />
                       <span>Incentivado hoje</span>
                     </>
                   ) : (
                     <>
-                      <Fire size={15} weight="fill" />
+                      <PixelIcon name="flame" size={24} className="w-4 h-4" />
                       <span>Incentivar Fogueira</span>
                     </>
                   )}
@@ -1077,9 +1077,9 @@ export function WorldMap2D({
                       {region.topic || region.title}
                     </span>
                     {prog.isComplete ? (
-                      <CheckCircle size={15} weight="fill" className="text-emerald-400 shrink-0" aria-hidden="true" />
+                      <PixelIcon name="checkCircle" size={24} className="w-4 h-4 text-emerald-400" />
                     ) : !unlocked ? (
-                      <LockSimple size={14} weight="fill" className="text-stone-400 shrink-0" aria-hidden="true" />
+                      <PixelIcon name="lock" size={24} className="w-3.5 h-3.5 text-stone-400" />
                     ) : null}
                   </div>
 

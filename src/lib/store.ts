@@ -353,13 +353,13 @@ export const useStudyQuestStore = create<StudyQuestStore>()(
 
         const bonusParts: string[] = [];
         if (reward.summaryXp > 0) bonusParts.push("Bônus Resumo +25%");
-        if (reward.streakGold > 0) bonusParts.push(`Fogueira +${reward.streakGold} 🪙`);
+        if (reward.streakGold > 0) bonusParts.push(`Fogueira +${reward.streakGold} Ouro`);
         if (reward.weeklyXp > 0) bonusParts.push("Marco 5 dias!");
 
         get().pushToast({
           kind: "reward",
-          title: `+${reward.totalXp} XP · +${reward.totalGold} Ouro 🪙`,
-          subtitle: bonusParts.length > 0 ? bonusParts.join(" · ") : " Progresso salvo na jornada!",
+          title: `+${reward.totalXp} XP · +${reward.totalGold} Ouro`,
+          subtitle: bonusParts.length > 0 ? bonusParts.join(" · ") : "Progresso salvo na jornada!",
         });
 
         if (reward.leveledUp) {
@@ -653,7 +653,7 @@ export const useStudyQuestStore = create<StudyQuestStore>()(
         set({ data: res.data });
         get().pushToast({
           kind: "ticket",
-          title: `Ticket resgatado: ${res.ticket.icon} ${res.ticket.title}`,
+          title: `Ticket resgatado: ${res.ticket.title}`,
           subtitle: "Disponível na sua Mochila para usar quando quiser!",
         });
         return { ok: true, ticket: res.ticket };
@@ -700,13 +700,13 @@ export const useStudyQuestStore = create<StudyQuestStore>()(
         if (ticket?.special === "shield") {
           get().pushToast({
             kind: "shield",
-            title: "🛡️ Escudo da Fogueira Ativado!",
+            title: "Escudo da Fogueira Ativado!",
             subtitle: "Bom descanso! Sua sequência está protegida hoje e as cobranças foram pausadas.",
           });
         } else {
           get().pushToast({
             kind: "ticket",
-            title: `Aproveite: ${ticket?.icon ?? "🎟️"} ${ticket?.title ?? "Recompensa"}!`,
+            title: `Aproveite: ${ticket?.title ?? "Recompensa"}!`,
             subtitle: "Descanso sem culpa — você conquistou cada moeda.",
           });
         }

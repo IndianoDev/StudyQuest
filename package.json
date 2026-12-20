@@ -13,12 +13,14 @@
     "@supabase/supabase-js": "^2.120.1",
     "motion": "^15.0.3",
     "next": "16.5.3",
+    "pixelarticons": "^2.4.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "web-push": "^4.0.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -26,6 +28,7 @@
     "@types/web-push": "^3.6.4",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "playwright": "^1.66.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

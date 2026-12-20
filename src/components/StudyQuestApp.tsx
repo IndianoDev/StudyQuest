@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
-import { BookOpenText, MapTrifold, Storefront, Ticket } from "@phosphor-icons/react";
 import { toDateKey, uid } from "@/lib/game";
 import { useStudyQuestStore } from "@/lib/store";
 import {
@@ -22,6 +21,7 @@ import { PixelAvatarCanvas } from "./PixelSprites";
 import { SettingsSyncModal } from "./SettingsSyncModal";
 import { TavernShopPanel } from "./TavernShopPanel";
 import { TicketsBagPanel } from "./TicketsBagPanel";
+import { PixelIcon, type IconName } from "./ui/icons";
 import { WorldMap2D, type FloatingMapParticle } from "./WorldMap2D";
 
 export function StudyQuestApp() {
@@ -224,7 +224,7 @@ export function StudyQuestApp() {
             : v,
         ),
       );
-      spawnParticle(`🔥 Incentivo enviado para ${visitor.displayName.split(" ")[0]}!`);
+      spawnParticle(`Incentivo enviado para ${visitor.displayName.split(" ")[0]}!`);
 
       const res = await sendCampfireReaction(visitor.userId, toDateKey());
       if (!res.ok) {
@@ -240,7 +240,7 @@ export function StudyQuestApp() {
       } else {
         pushToast({
           kind: "reward",
-          title: `🔥 Você aqueceu a fogueira de ${visitor.displayName}!`,
+          title: `Você aqueceu a fogueira de ${visitor.displayName}!`,
         });
       }
     },
@@ -279,13 +279,13 @@ export function StudyQuestApp() {
   const mobileNavItems: Array<{
     id: MainTab;
     label: string;
-    Icon: typeof MapTrifold;
+    icon: IconName;
     badge?: number;
   }> = [
-    { id: "map", label: "Mapa", Icon: MapTrifold },
-    { id: "grimoire", label: "Grimório", Icon: BookOpenText },
-    { id: "shop", label: "Taverna", Icon: Storefront },
-    { id: "bag", label: "Tickets", Icon: Ticket, badge: unusedTickets },
+    { id: "map", label: "Mapa", icon: "map" },
+    { id: "grimoire", label: "Grimório", icon: "grimoire" },
+    { id: "shop", label: "Taverna", icon: "tavern" },
+    { id: "bag", label: "Tickets", icon: "tickets", badge: unusedTickets },
   ];
 
   return (
@@ -395,7 +395,7 @@ export function StudyQuestApp() {
         className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-safe pt-1 pointer-events-none"
       >
         <div className="warm-glass px-1.5 py-1 grid grid-cols-4 gap-1 max-w-md mx-auto pointer-events-auto">
-          {mobileNavItems.map(({ id, label, Icon, badge }) => {
+          {mobileNavItems.map(({ id, label, icon, badge }) => {
             const active = activeTab === id;
             return (
               <button
@@ -410,7 +410,7 @@ export function StudyQuestApp() {
                   active ? "pill-nav-active" : "text-[var(--text-secondary)]"
                 }`}
               >
-                <Icon size={18} weight={active ? "fill" : "duotone"} aria-hidden="true" />
+                <PixelIcon name={icon} size={24} className="w-5 h-5" />
                 <span>{label}</span>
                 {typeof badge === "number" && badge > 0 && (
                   <span className="absolute top-1 right-2.5 px-1.5 rounded-full bg-amber-400 text-stone-950 font-tabular text-[10px] font-extrabold">
@@ -426,23 +426,44 @@ export function StudyQuestApp() {
       {/* Toasts Flutuantes Warm Glass */}
       {toasts.length > 0 && (
         <div role="status" aria-live="polite" className="fixed top-24 right-3 sm:right-5 z-50 space-y-2 max-w-xs w-full pointer-events-none">
-          {toasts.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => dismissToast(t.id)}
-              className={`w-full text-left pointer-events-auto warm-glass p-3.5 cursor-pointer transition ${
-                t.kind === "error"
-                  ? "border-rose-400/50"
-                  : t.kind === "shield"
-                    ? "border-emerald-400/55"
-                    : "border-amber-300/55"
-              }`}
-            >
-              <div className="text-xs font-bold">{t.title}</div>
-              {t.subtitle && <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">{t.subtitle}</div>}
-            </button>
-          ))}
+          {toasts.map((t) => {
+            const toastIcon: IconName =
+              t.kind === "error"
+                ? "close"
+                : t.kind === "shield"
+                  ? "shield"
+                  : t.kind === "ticket"
+                    ? "tickets"
+                    : t.kind === "reward"
+                      ? "coin"
+                      : "sparkles";
+            const toastIconColor =
+              t.kind === "error"
+                ? "text-rose-400"
+                : t.kind === "shield"
+                  ? "text-emerald-400"
+                  : "text-amber-300";
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => dismissToast(t.id)}
+                className={`w-full text-left pointer-events-auto warm-glass p-3.5 cursor-pointer transition flex items-start gap-2.5 ${
+                  t.kind === "error"
+                    ? "border-rose-400/50"
+                    : t.kind === "shield"
+                      ? "border-emerald-400/55"
+                      : "border-amber-300/55"
+                }`}
+              >
+                <PixelIcon name={toastIcon} size={24} className={`w-4 h-4 mt-0.5 ${toastIconColor}`} />
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-bold">{t.title}</div>
+                  {t.subtitle && <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">{t.subtitle}</div>}
+                </div>
+              </button>
+            );
+          })}
         </div>
       )}
 
