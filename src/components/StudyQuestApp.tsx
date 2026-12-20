@@ -350,8 +350,8 @@ export function StudyQuestApp() {
             />
           </div>
 
-          {/* Dock Inferior Flutuante da Aula Atual */}
-          <div className="fixed inset-x-0 bottom-[70px] md:bottom-4 z-30 pointer-events-none px-3 sm:px-5">
+          {/* Barra compacta da aula fixa logo acima da navegação inferior (z-30 < nav z-40) */}
+          <div className="fixed inset-x-0 lesson-dock-anchor z-30 pointer-events-none px-2.5 sm:px-5">
             <div className="pointer-events-auto">
               <MapQuestDock
                 onSpawnParticle={spawnParticle}

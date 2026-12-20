@@ -70,7 +70,7 @@ function computeTrailWaypoints(
 ): Array<{ x: number; y: number; labelSide: "right" | "left" }> {
   if (count === 0) return [];
   const topPad = isMobile ? 76 : 84;
-  const bottomPad = isMobile ? 196 : 162;
+  const bottomPad = isMobile ? 240 : 176;
   const usableH = Math.max(220, height - topPad - bottomPad);
 
   const centerX = isMobile ? width * 0.44 : width * 0.47;
@@ -190,7 +190,7 @@ export function WorldMap2D({
   const userAvatar = data.profile.avatar === "female" ? "female" : "male";
 
   const isMobile = viewportSize.w < 680;
-  const worldHeight = Math.max(viewportSize.h, (isMobile ? 310 : 260) + regions.length * (isMobile ? 124 : 112));
+  const worldHeight = Math.max(viewportSize.h, (isMobile ? 370 : 290) + regions.length * (isMobile ? 128 : 114));
   const worldWidth = viewportSize.w;
 
   const waypoints = useMemo(

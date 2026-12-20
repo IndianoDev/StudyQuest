@@ -34,6 +34,9 @@
   --pill-active-bg: rgba(245, 158, 11, 0.22);
   --pill-active-border: rgba(252, 211, 77, 0.45);
   --pill-active-fg: #fef3c7;
+
+  /* Altura base da barra de navegação mobile (sem safe-area-inset-bottom) */
+  --mobile-nav-height: 60px;
 }
 
 html.light {
@@ -222,6 +225,17 @@ html.light :focus-visible {
 
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Barra compacta da aula posicionada sempre acima da nav mobile + safe-area */
+.lesson-dock-anchor {
+  bottom: calc(var(--mobile-nav-height) + max(0.75rem, env(safe-area-inset-bottom)) + 8px);
+}
+
+@media (min-width: 768px) {
+  .lesson-dock-anchor {
+    bottom: 1rem;
+  }
 }
 
 @keyframes floatReward {
