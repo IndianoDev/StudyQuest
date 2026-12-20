@@ -8,6 +8,8 @@ import type {
   GameData,
   LessonStep,
   Platform,
+  RegionIconId,
+  RegionModule,
   ShopItem,
   StepType,
 } from "./types";
@@ -40,6 +42,7 @@ export function defaultCampaign(): Campaign {
         id: uid(),
         title: "Vila dos Containers",
         topic: "Docker & Docker Compose",
+        icon: "server",
         courses: [
           course("UDEMY", "Docker do Zero ao Compose", [
             "Imagens, Containers e Volumes na prática",
@@ -52,6 +55,7 @@ export function defaultCampaign(): Campaign {
         id: uid(),
         title: "Bosque Clean Arch",
         topic: "SOLID & Clean Architecture",
+        icon: "blocks",
         courses: [
           course("UDEMY", "Clean Architecture na Prática", [
             "Entidades, Casos de Uso e Regra de Dependência",
@@ -65,6 +69,7 @@ export function defaultCampaign(): Campaign {
         id: uid(),
         title: "Ponte do Domínio",
         topic: "DDD — Modelagem Tática & Estratégica",
+        icon: "gitBranch",
         courses: [
           course("DIO", "Domain-Driven Design", [
             "Bounded Contexts e Linguagem Ubíqua",
@@ -76,6 +81,7 @@ export function defaultCampaign(): Campaign {
         id: uid(),
         title: "Moinho de Eventos",
         topic: "Mensageria com RabbitMQ & Kafka",
+        icon: "zap",
         courses: [
           course("UDEMY", "Mensageria e Event-Driven", [
             "Filas, Exchanges e Dead Letter Queues",
@@ -87,6 +93,7 @@ export function defaultCampaign(): Campaign {
         id: uid(),
         title: "Castelo Cloud Native",
         topic: "Kubernetes, CI/CD & Observabilidade",
+        icon: "cloudServer",
         courses: [
           course("DIO", "Kubernetes e DevOps", [
             "Pods, Deployments, Services e Ingress",
@@ -208,7 +215,38 @@ export function createStarterData(
   };
 }
 
-/** Migração segura para saves antigos no localStorage ou nuvem sem avatar / onboardingDone */
+/** Mapeamento de migração para saves antigos das trilhas pré-definidas sem o campo icon */
+const LEGACY_PRESET_REGION_ICONS: Record<string, RegionIconId> = {
+  // Trilha FullCycle
+  "vila dos containers": "server",
+  "bosque clean arch": "blocks",
+  "ponte do domínio": "gitBranch",
+  "moinho de eventos": "zap",
+  "castelo cloud native": "cloudServer",
+  // Trilha CONFEF 2026
+  "1. vila digital": "monitor",
+  "2. bosque das palavras": "grimoire",
+  "3. ponte da lógica": "calculator",
+  "4. portal do serviço público": "scale",
+  "5. fortaleza confef": "building",
+  "6. castelo da gestão": "briefcase",
+  "7. torre da discursiva": "pencil",
+};
+
+function migrateRegionIcons(campaign: Campaign): Campaign {
+  if (!Array.isArray(campaign.regions)) return campaign;
+  let changed = false;
+  const regions: RegionModule[] = campaign.regions.map((region) => {
+    if (region.icon) return region;
+    const migrated = LEGACY_PRESET_REGION_ICONS[region.title.trim().toLowerCase()];
+    if (!migrated) return region;
+    changed = true;
+    return { ...region, icon: migrated };
+  });
+  return changed ? { ...campaign, regions } : campaign;
+}
+
+/** Migração segura para saves antigos no localStorage ou nuvem sem avatar / onboardingDone / region.icon */
 export function normalizeGameData(incoming?: Partial<GameData> | null): GameData {
   const base = createInitialData();
   if (!incoming || typeof incoming !== "object") return base;
@@ -224,6 +262,8 @@ export function normalizeGameData(incoming?: Partial<GameData> | null): GameData
       ? rawSettings.onboardingDone
       : logs.length > 0 || name !== "Aventureiro";
 
+  const campaign = migrateRegionIcons(incoming.campaign ?? base.campaign);
+
   return {
     ...base,
     ...incoming,
@@ -234,7 +274,7 @@ export function normalizeGameData(incoming?: Partial<GameData> | null): GameData
       xp: typeof rawProfile.xp === "number" ? rawProfile.xp : 0,
       gold: typeof rawProfile.gold === "number" ? rawProfile.gold : 0,
     },
-    campaign: incoming.campaign ?? base.campaign,
+    campaign,
     logs,
     shop: Array.isArray(incoming.shop) && incoming.shop.length > 0 ? incoming.shop : base.shop,
     tickets: Array.isArray(incoming.tickets) ? incoming.tickets : [],

@@ -1,4 +1,5 @@
 import type { ComponentType, SVGProps } from "react";
+import type { RegionIconId } from "@/lib/types";
 
 import { Archive } from "pixelarticons/react/Archive.js";
 import { ArrowDown } from "pixelarticons/react/ArrowDown.js";
@@ -200,4 +201,45 @@ export function PixelIcon({
       {...rest}
     />
   );
+}
+
+/** Catálogo de ícones selecionáveis para paradas/módulos no Grimório e Mapa 2D */
+export const REGION_ICON_OPTIONS: ReadonlyArray<{ id: RegionIconId; label: string }> = [
+  { id: "grimoire", label: "Livro" },
+  { id: "fileText", label: "Texto" },
+  { id: "calculator", label: "Cálculo" },
+  { id: "monitor", label: "Informática" },
+  { id: "scale", label: "Leis / Ética" },
+  { id: "building", label: "Instituição" },
+  { id: "briefcase", label: "Gestão" },
+  { id: "pencil", label: "Redação" },
+  { id: "globe", label: "Atualidades" },
+  { id: "compass", label: "Trilha" },
+  { id: "flag", label: "Marco" },
+  { id: "trophy", label: "Simulado" },
+  { id: "server", label: "Infra" },
+  { id: "blocks", label: "Arquitetura" },
+  { id: "gitBranch", label: "Fluxo" },
+  { id: "zap", label: "Eventos" },
+  { id: "cloudServer", label: "Nuvem" },
+];
+
+/** Padrão neutro de ícones quando um módulo não define ícone explícito (sem acoplamento a tecnologia) */
+export const NEUTRAL_REGION_FALLBACK_ICONS: readonly RegionIconId[] = [
+  "compass",
+  "grimoire",
+  "fileText",
+  "flag",
+  "trophy",
+];
+
+const REGION_ICON_SET = new Set<string>(REGION_ICON_OPTIONS.map((o) => o.id));
+
+export function isValidRegionIcon(value: unknown): value is RegionIconId {
+  return typeof value === "string" && REGION_ICON_SET.has(value);
+}
+
+export function resolveRegionIcon(icon: RegionIconId | undefined, index: number): RegionIconId {
+  if (icon && REGION_ICON_SET.has(icon)) return icon;
+  return NEUTRAL_REGION_FALLBACK_ICONS[index % NEUTRAL_REGION_FALLBACK_ICONS.length];
 }

@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import { completedLessonIds, DEFAULT_REWARDS, regionProgress, STEP_TYPE_LABEL } from "@/lib/game";
 import { useStudyQuestStore } from "@/lib/store";
-import type { Campaign, Platform, StepType } from "@/lib/types";
+import type { Campaign, Platform, RegionIconId, StepType } from "@/lib/types";
 import { PlatformBadge, StepTypeBadge } from "./PlatformBadge";
-import { PixelIcon } from "./ui/icons";
+import { PixelIcon, REGION_ICON_OPTIONS, resolveRegionIcon } from "./ui/icons";
 
 const SAMPLE_JSON_TEMPLATE = JSON.stringify(
   {
@@ -14,6 +14,7 @@ const SAMPLE_JSON_TEMPLATE = JSON.stringify(
       {
         title: "1. Fundamentos & Containers",
         topic: "Docker, Redes & Linux",
+        icon: "server",
         courses: [
           {
             platform: "UDEMY",
@@ -65,6 +66,7 @@ export function GrimoirePanel({
   const [showNewRegion, setShowNewRegion] = useState(false);
   const [regTitle, setRegTitle] = useState("");
   const [regTopic, setRegTopic] = useState("");
+  const [regIcon, setRegIcon] = useState<RegionIconId>("grimoire");
 
   // Novo curso por região
   const [courseFormRegion, setCourseFormRegion] = useState<string | null>(null);
@@ -106,9 +108,10 @@ export function GrimoirePanel({
   function handleCreateRegion(e: React.FormEvent) {
     e.preventDefault();
     if (!regTitle.trim()) return;
-    const id = addRegion(regTitle, regTopic || "Módulo da Trilha");
+    const id = addRegion(regTitle, regTopic || "Módulo da Trilha", regIcon);
     setRegTitle("");
     setRegTopic("");
+    setRegIcon("grimoire");
     setShowNewRegion(false);
     setExpandedRegionId(id);
     pushToast({ kind: "info", title: "Nova região adicionada ao Mapa 2D!" });
@@ -310,19 +313,47 @@ export function GrimoirePanel({
                 <input
                   type="text"
                   required
-                  placeholder="Nome da Região (ex: Forte Microsserviços)"
+                  placeholder="Nome da Região (ex: 1. Vila das Letras)"
                   value={regTitle}
                   onChange={(e) => setRegTitle(e.target.value)}
                   className="px-3 py-2 rounded-xl bg-card-elevated border border-border text-xs"
                 />
                 <input
                   type="text"
-                  placeholder="Assunto (ex: gRPC, API Gateway & Service Mesh)"
+                  placeholder="Assunto / Matéria (ex: Língua Portuguesa)"
                   value={regTopic}
                   onChange={(e) => setRegTopic(e.target.value)}
                   className="px-3 py-2 rounded-xl bg-card-elevated border border-border text-xs"
                 />
               </div>
+
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-semibold text-muted-foreground">Ícone da parada no Mapa 2D:</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {REGION_ICON_OPTIONS.map((opt) => {
+                    const active = regIcon === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setRegIcon(opt.id)}
+                        aria-label={`Escolher ícone ${opt.label}`}
+                        aria-pressed={active}
+                        title={opt.label}
+                        className={`px-2 py-1.5 rounded-lg border text-[11px] inline-flex items-center gap-1.5 transition cursor-pointer ${
+                          active
+                            ? "bg-emerald-500/20 border-emerald-400/60 text-emerald-300 font-semibold"
+                            : "bg-card-elevated border-border text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <PixelIcon name={opt.id} size={24} className="w-4 h-4" />
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
@@ -356,11 +387,14 @@ export function GrimoirePanel({
                     onClick={() => setExpandedRegionId(isOpen ? null : region.id)}
                     className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
                   >
-                    <span className="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-xs font-bold flex items-center justify-center shrink-0">
-                      {idx + 1}
+                    <span className="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center justify-center shrink-0">
+                      <PixelIcon name={resolveRegionIcon(region.icon, idx)} size={24} className="w-4 h-4" />
                     </span>
                     <div className="min-w-0">
-                      <div className="text-sm font-bold truncate">{region.title}</div>
+                      <div className="text-sm font-bold truncate">
+                        <span className="text-xs font-mono text-muted-foreground mr-1.5">#{idx + 1}</span>
+                        {region.title}
+                      </div>
                       <div className="text-xs text-muted-foreground truncate">{region.topic}</div>
                     </div>
                   </button>
@@ -416,24 +450,54 @@ export function GrimoirePanel({
                 {/* Conteúdo Expandido da Região */}
                 {isOpen && (
                   <div className="p-3.5 pt-2 border-t border-border bg-card-elevated/30 space-y-3">
-                    {/* Edição rápida de nome/tópico */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <input
-                        type="text"
-                        aria-label={`Nome da região ${idx + 1}`}
-                        value={region.title}
-                        onChange={(e) => updateRegion(region.id, { title: e.target.value })}
-                        placeholder="Nome da região"
-                        className="px-2.5 py-1.5 rounded-lg bg-card border border-border text-xs font-semibold"
-                      />
-                      <input
-                        type="text"
-                        aria-label={`Tópico técnico da região ${idx + 1}`}
-                        value={region.topic}
-                        onChange={(e) => updateRegion(region.id, { topic: e.target.value })}
-                        placeholder="Tópico técnico"
-                        className="px-2.5 py-1.5 rounded-lg bg-card border border-border text-xs"
-                      />
+                    {/* Edição rápida de nome/tópico + seletor de ícone */}
+                    <div className="space-y-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          aria-label={`Nome da região ${idx + 1}`}
+                          value={region.title}
+                          onChange={(e) => updateRegion(region.id, { title: e.target.value })}
+                          placeholder="Nome da região"
+                          className="px-2.5 py-1.5 rounded-lg bg-card border border-border text-xs font-semibold"
+                        />
+                        <input
+                          type="text"
+                          aria-label={`Assunto da região ${idx + 1}`}
+                          value={region.topic}
+                          onChange={(e) => updateRegion(region.id, { topic: e.target.value })}
+                          placeholder="Assunto / Matéria"
+                          className="px-2.5 py-1.5 rounded-lg bg-card border border-border text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="text-[11px] font-semibold text-muted-foreground">Ícone da parada no Mapa 2D:</div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {REGION_ICON_OPTIONS.map((opt) => {
+                            const currentIcon = resolveRegionIcon(region.icon, idx);
+                            const active = currentIcon === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => updateRegion(region.id, { icon: opt.id })}
+                                aria-label={`Definir ícone ${opt.label} para ${region.title}`}
+                                aria-pressed={active}
+                                title={opt.label}
+                                className={`px-2 py-1 rounded-lg border text-[11px] inline-flex items-center gap-1 transition cursor-pointer ${
+                                  active
+                                    ? "bg-amber-500/20 border-amber-400/60 text-amber-300 font-semibold"
+                                    : "bg-card border-border text-muted-foreground hover:text-foreground"
+                                }`}
+                              >
+                                <PixelIcon name={opt.id} size={24} className="w-3.5 h-3.5" />
+                                <span>{opt.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
 
                     {/* Cursos desta região */}

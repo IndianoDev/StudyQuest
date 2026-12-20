@@ -12,10 +12,10 @@ import {
   streakStatus,
 } from "@/lib/game";
 import { useStudyQuestStore } from "@/lib/store";
-import type { CampfireVisitor, Platform, RegionModule } from "@/lib/types";
+import type { CampfireVisitor, Platform } from "@/lib/types";
 import type { TimeMode } from "./HudHeader";
 import { PixelAtlasIcon } from "./PixelAtlasIcon";
-import { PixelIcon } from "./ui/icons";
+import { PixelIcon, resolveRegionIcon } from "./ui/icons";
 
 export interface FloatingMapParticle {
   id: string;
@@ -48,17 +48,6 @@ function detectRealTimeOfDay(): "day" | "sunset" | "night" {
   if (h >= 6 && h < 16) return "day";
   if (h >= 16 && h < 19) return "sunset";
   return "night";
-}
-
-/** Escolhe o emblema pixel-art (0..4) no atlas conforme o tema da região */
-function pickEmblemIndex(region: RegionModule, idx: number): number {
-  const text = `${region.title} ${region.topic}`.toLowerCase();
-  if (/docker|container|podman|linux|inform[aá]tica|digital/.test(text)) return 0;
-  if (/clean|solid|hexagonal|arquitetura|portugu[eê]s|palavras|gest[aã]o|espec[ií]fic/.test(text)) return 1;
-  if (/kafka|rabbit|evento|mensageria|fila|stream|l[oó]gic|matem[aá]tica/.test(text)) return 2;
-  if (/ddd|dom[ií]nio|modelagem|t[aá]tica|[eé]tica|legisla[cç][aã]o|confef|p[uú]blico/.test(text)) return 3;
-  if (/cloud|k8s|kubernetes|devops|ci\/cd|deploy|observabilidade|discursiva|atualidades/.test(text)) return 4;
-  return idx % 5;
 }
 
 /** Calcula os pontos da estrada sinuosa vertical (S-curve) adaptada à largura/altura do palco */
@@ -726,20 +715,6 @@ export function WorldMap2D({
             medSize,
             medSize,
           );
-
-          const emblemIdx = unlocked ? pickEmblemIndex(region, idx) : 5;
-          const embSize = Math.round(medSize * 0.52);
-          ctx.drawImage(
-            assets.emblems,
-            emblemIdx * 24,
-            48,
-            24,
-            24,
-            Math.round(wp.x - embSize / 2),
-            Math.round(wp.y - embSize / 2),
-            embSize,
-            embSize,
-          );
         }
       });
 
@@ -1030,8 +1005,17 @@ export function WorldMap2D({
             const unlocked = isRegionUnlocked(data, idx, doneSet);
             const prog = regionProgress(region, doneSet);
             const isSelected = effectiveSelectedId === region.id;
+            const isActiveStop = idx === activeIdx;
             const platforms = Array.from(new Set(region.courses.map((c) => c.platform)));
             const medHit = isMobile ? 58 : 68;
+            const stopIcon = unlocked ? resolveRegionIcon(region.icon, idx) : "lock";
+            const stopIconColor = !unlocked
+              ? "text-stone-300/85"
+              : prog.isComplete
+                ? "text-emerald-200"
+                : isSelected || isActiveStop
+                  ? "text-amber-100"
+                  : "text-amber-200/95";
 
             return (
               <div
@@ -1048,8 +1032,14 @@ export function WorldMap2D({
                   aria-label={`Selecionar região ${region.title}: ${region.topic} (${prog.completed} de ${prog.total} concluídas)`}
                   aria-pressed={isSelected}
                   style={{ width: `${medHit}px`, height: `${medHit}px` }}
-                  className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
-                />
+                  className="rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
+                >
+                  <PixelIcon
+                    name={stopIcon}
+                    size={24}
+                    className={`${isMobile ? "w-6 h-6" : "w-7 h-7"} ${stopIconColor} drop-shadow-[0_2px_2px_rgba(0,0,0,0.85)]`}
+                  />
+                </button>
 
                 <motion.button
                   type="button"

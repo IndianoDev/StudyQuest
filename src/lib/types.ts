@@ -4,6 +4,25 @@ export type Platform = "UDEMY" | "DIO" | "YOUTUBE" | "DOCS" | "OUTRO";
 export type StepType = "LESSON" | "QUIZ" | "BOSS_PROJECT";
 export type AvatarVariant = "male" | "female";
 
+export type RegionIconId =
+  | "grimoire"
+  | "fileText"
+  | "calculator"
+  | "monitor"
+  | "scale"
+  | "building"
+  | "briefcase"
+  | "pencil"
+  | "globe"
+  | "compass"
+  | "flag"
+  | "trophy"
+  | "server"
+  | "blocks"
+  | "gitBranch"
+  | "zap"
+  | "cloudServer";
+
 /** Data local no formato YYYY-MM-DD */
 export type DateKey = string;
 
@@ -28,6 +47,8 @@ export interface RegionModule {
   id: string;
   title: string;
   topic: string;
+  /** Ícone opcional (pixelarticons) exibido na parada do mapa 2D e no Grimório. */
+  icon?: RegionIconId;
   /** Posição opcional no mapa 2D. Se ausente, é calculada automaticamente. */
   mapX?: number;
   mapY?: number;

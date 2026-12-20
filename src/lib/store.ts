@@ -28,6 +28,7 @@ import type {
   LessonStep,
   NotificationPrefs,
   Platform,
+  RegionIconId,
   RegionModule,
   RewardBreakdown,
   RewardTicket,
@@ -76,8 +77,11 @@ interface StudyQuestStore {
 
   // Grimório: Campanha, Regiões, Cursos e Aulas
   setCampaignTitle: (title: string) => void;
-  addRegion: (title: string, topic: string) => string;
-  updateRegion: (regionId: string, patch: Partial<Pick<RegionModule, "title" | "topic" | "mapX" | "mapY">>) => void;
+  addRegion: (title: string, topic: string, icon?: RegionIconId) => string;
+  updateRegion: (
+    regionId: string,
+    patch: Partial<Pick<RegionModule, "title" | "topic" | "icon" | "mapX" | "mapY">>,
+  ) => void;
   moveRegion: (regionId: string, direction: -1 | 1) => void;
   deleteRegion: (regionId: string) => void;
 
@@ -173,6 +177,26 @@ export function parseBulkLessonLines(rawLines: string): LessonStep[] {
   });
 }
 
+const VALID_REGION_ICONS = new Set<RegionIconId>([
+  "grimoire",
+  "fileText",
+  "calculator",
+  "monitor",
+  "scale",
+  "building",
+  "briefcase",
+  "pencil",
+  "globe",
+  "compass",
+  "flag",
+  "trophy",
+  "server",
+  "blocks",
+  "gitBranch",
+  "zap",
+  "cloudServer",
+]);
+
 /** Normaliza um JSON de campanha importado garantindo IDs e recompensas válidas */
 function normalizeImportedRegions(regions: unknown): RegionModule[] {
   if (!Array.isArray(regions)) return [];
@@ -217,10 +241,15 @@ function normalizeImportedRegions(regions: unknown): RegionModule[] {
           };
         });
 
+      const rawIcon = typeof r.icon === "string" && VALID_REGION_ICONS.has(r.icon as RegionIconId)
+        ? (r.icon as RegionIconId)
+        : undefined;
+
       return {
         id: typeof r.id === "string" && r.id ? r.id : uid(),
         title: String(r.title ?? "Nova Região"),
         topic: String(r.topic ?? "Estudos"),
+        icon: rawIcon,
         mapX: typeof r.mapX === "number" ? r.mapX : undefined,
         mapY: typeof r.mapY === "number" ? r.mapY : undefined,
         courses,
@@ -400,12 +429,13 @@ export const useStudyQuestStore = create<StudyQuestStore>()(
           }),
         })),
 
-      addRegion: (title, topic) => {
+      addRegion: (title, topic, icon) => {
         const id = uid();
         const region: RegionModule = {
           id,
           title: title.trim() || "Nova Parada",
           topic: topic.trim() || "Tópico de Estudo",
+          icon,
           courses: [],
         };
         set((s) => ({

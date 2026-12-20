@@ -36,6 +36,7 @@ export function confef2026Campaign(): Campaign {
         id: uid(),
         title: "1. Vila Digital",
         topic: "Noções de Informática",
+        icon: "monitor",
         courses: [
           makeCourse("DOCS", "Base: Computador, Windows 11 & Escritório", [
             { title: "1.1 Hardware, software e periféricos (do zero)", stepType: "LESSON", xpReward: 40, goldReward: 30 },
@@ -88,6 +89,7 @@ export function confef2026Campaign(): Campaign {
         id: uid(),
         title: "2. Bosque das Palavras",
         topic: "Língua Portuguesa",
+        icon: "grimoire",
         courses: [
           makeCourse("DOCS", "Leitura, Semântica & Classes de Palavras", [
             {
@@ -147,6 +149,7 @@ export function confef2026Campaign(): Campaign {
         id: uid(),
         title: "3. Ponte da Lógica",
         topic: "Raciocínio Lógico & Matemática",
+        icon: "calculator",
         courses: [
           makeCourse("DOCS", "Matemática Básica & Financeira", [
             { title: "1.1 Operações com conjuntos numéricos (base do zero)", stepType: "LESSON", xpReward: 40, goldReward: 30 },
@@ -210,6 +213,7 @@ export function confef2026Campaign(): Campaign {
         id: uid(),
         title: "4. Portal do Serviço Público",
         topic: "Ética & Legislação Administrativa",
+        icon: "scale",
         courses: [
           makeCourse("DOCS", "Ética, Princípios & Leis Administrativas", [
             { title: "1.1 Ética na função pública e conduta profissional", stepType: "LESSON", xpReward: 40, goldReward: 30 },
@@ -268,6 +272,7 @@ export function confef2026Campaign(): Campaign {
         id: uid(),
         title: "5. Fortaleza CONFEF",
         topic: "Legislação do Sistema CONFEF/CREFs",
+        icon: "building",
         courses: [
           makeCourse("DOCS", "Leis do Órgão & Regimento Interno", [
             {
@@ -307,6 +312,7 @@ export function confef2026Campaign(): Campaign {
         id: uid(),
         title: "6. Castelo da Gestão",
         topic: "Conhecimentos Específicos (Assistente Adm.)",
+        icon: "briefcase",
         courses: [
           makeCourse("DOCS", "Administração, Atendimento & Redação Oficial", [
             {
@@ -420,6 +426,7 @@ export function confef2026Campaign(): Campaign {
         id: uid(),
         title: "7. Torre da Discursiva",
         topic: "Atualidades & Prova Discursiva",
+        icon: "pencil",
         courses: [
           makeCourse("DOCS", "Repertório de Atualidades (Nível Médio)", [
             {

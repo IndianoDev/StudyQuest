@@ -4,6 +4,7 @@
     {
       "title": "1. Vila Digital",
       "topic": "Noções de Informática",
+      "icon": "monitor",
       "courses": [
         {
           "platform": "DOCS",
@@ -88,6 +89,7 @@
     {
       "title": "2. Bosque das Palavras",
       "topic": "Língua Portuguesa",
+      "icon": "grimoire",
       "courses": [
         {
           "platform": "DOCS",
@@ -184,6 +186,7 @@
     {
       "title": "3. Ponte da Lógica",
       "topic": "Raciocínio Lógico & Matemática",
+      "icon": "calculator",
       "courses": [
         {
           "platform": "DOCS",
@@ -274,6 +277,7 @@
     {
       "title": "4. Portal do Serviço Público",
       "topic": "Ética & Legislação Administrativa",
+      "icon": "scale",
       "courses": [
         {
           "platform": "DOCS",
@@ -340,6 +344,7 @@
     {
       "title": "5. Fortaleza CONFEF",
       "topic": "Legislação do Sistema CONFEF/CREFs",
+      "icon": "building",
       "courses": [
         {
           "platform": "DOCS",
@@ -382,6 +387,7 @@
     {
       "title": "6. Castelo da Gestão",
       "topic": "Conhecimentos Específicos (Assistente Adm.)",
+      "icon": "briefcase",
       "courses": [
         {
           "platform": "DOCS",
@@ -502,6 +508,7 @@
     {
       "title": "7. Torre da Discursiva",
       "topic": "Atualidades & Prova Discursiva",
+      "icon": "pencil",
       "courses": [
         {
           "platform": "DOCS",
