@@ -1,0 +1,600 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { nextAffordableGoal, streakStatus } from "@/lib/game";
+import { useStudyQuestStore } from "@/lib/store";
+import {
+  getSupabaseClient,
+  getSupabaseConfig,
+  pullCloudGameData,
+  pushCloudGameData,
+  saveSupabaseConfigLocal,
+} from "@/lib/supabase";
+import type { GameData } from "@/lib/types";
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const buffer = new ArrayBuffer(rawData.length);
+  const outputArray = new Uint8Array(buffer);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+export function SettingsSyncModal({
+  open,
+  onClose,
+  onSimulatedBanner,
+  onCloudStatusChange,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSimulatedBanner: (title: string, body: string) => void;
+  onCloudStatusChange: (connected: boolean) => void;
+}) {
+  const data = useStudyQuestStore((s) => s.data);
+  const updateNotifications = useStudyQuestStore((s) => s.updateNotifications);
+  const replaceGameData = useStudyQuestStore((s) => s.replaceGameData);
+  const resetAllData = useStudyQuestStore((s) => s.resetAllData);
+  const pushToast = useStudyQuestStore((s) => s.pushToast);
+
+  const [tab, setTab] = useState<"push" | "cloud" | "backup">("push");
+
+  // Push states
+  const swSupported = typeof window !== "undefined" && "serviceWorker" in navigator;
+  const [subscription, setSubscription] = useState<PushSubscription | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [respectShieldTest, setRespectShieldTest] = useState(true);
+
+  // Supabase states
+  const existingCfg = getSupabaseConfig();
+  const [sbUrl, setSbUrl] = useState(existingCfg?.url ?? "");
+  const [sbKey, setSbKey] = useState(existingCfg?.anonKey ?? "");
+  const [email, setEmail] = useState("");
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [cloudFeedback, setCloudFeedback] = useState<string | null>(null);
+
+  // Backup JSON import
+  const [backupInput, setBackupInput] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .then((reg) => reg.pushManager?.getSubscription())
+        .then((sub) => {
+          if (sub) setSubscription(sub);
+        })
+        .catch(() => {
+          // SW optional in restricted webviews
+        });
+    }
+
+    const client = getSupabaseClient();
+    if (client) {
+      client.auth.getUser().then(({ data: authData }) => {
+        const mail = authData.user?.email ?? null;
+        setUserEmail(mail);
+        onCloudStatusChange(Boolean(mail));
+      });
+    }
+  }, [open, onCloudStatusChange]);
+
+  if (!open) return null;
+
+  const streak = streakStatus(data);
+  const goal = nextAffordableGoal(data);
+
+  function buildContextualMessage() {
+    if (goal) {
+      return {
+        title: "⚔️ StudyQuest · Meta da Taverna",
+        body: `Faltam apenas ${goal.missing} Ouro (~${goal.lessons} ${
+          goal.lessons === 1 ? "aula" : "aulas"
+        }) para liberar "${goal.item.icon} ${goal.item.title}"!`,
+      };
+    }
+    return {
+      title: "🔥 Fogueira Acesa no StudyQuest!",
+      body: `Você tem ${data.profile.gold} Ouro acumulado para trocar por prêmios na Taverna do Descanso!`,
+    };
+  }
+
+  async function handleSubscribePush() {
+    if (!swSupported || !("PushManager" in window)) {
+      pushToast({
+        kind: "error",
+        title: "No iPhone, adicione primeiro à Tela de Início pelo Safari!",
+      });
+      return;
+    }
+    setPushBusy(true);
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") {
+        pushToast({ kind: "error", title: "Permissão de notificação negada no navegador." });
+        return;
+      }
+
+      const res = await fetch("/api/push");
+      const info = (await res.json()) as { publicKey: string | null };
+      const vapidPublic = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || info.publicKey;
+      if (!vapidPublic) {
+        pushToast({ kind: "error", title: "Chave pública VAPID ausente." });
+        return;
+      }
+
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidPublic),
+      });
+
+      setSubscription(sub);
+      updateNotifications({ enabled: true });
+      if (userEmail) {
+        await pushCloudGameData(data, sub.toJSON());
+      }
+      pushToast({
+        kind: "reward",
+        title: "Notificações Push ativadas neste aparelho!",
+      });
+    } catch (err) {
+      pushToast({
+        kind: "error",
+        title: "Não foi possível assinar Web Push",
+        subtitle: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  async function handleUnsubscribePush() {
+    await subscription?.unsubscribe();
+    setSubscription(null);
+    updateNotifications({ enabled: false });
+    pushToast({ kind: "info", title: "Notificações Push desativadas neste aparelho." });
+  }
+
+  async function handleTestPush() {
+    if (respectShieldTest && streak.protectedToday) {
+      pushToast({
+        kind: "shield",
+        title: "🛡️ Silêncio Inteligente Funcionando!",
+        subtitle: "Como seu Escudo de Dia Livre está ativo hoje, a cobrança foi bloqueada automaticamente.",
+      });
+      return;
+    }
+
+    const msg = buildContextualMessage();
+    onSimulatedBanner(msg.title, msg.body);
+
+    if (subscription) {
+      try {
+        await fetch("/api/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            subscription: subscription.toJSON(),
+            title: msg.title,
+            body: msg.body,
+            restShieldActive: streak.protectedToday,
+            respectShield: respectShieldTest,
+          }),
+        });
+      } catch {
+        // Fallback visual banner already shown
+      }
+    } else if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+      new Notification(msg.title, { body: msg.body, icon: "/icons/icon-192.png" });
+    }
+  }
+
+  function handleSaveSupabaseKeys(e: React.FormEvent) {
+    e.preventDefault();
+    saveSupabaseConfigLocal(sbUrl, sbKey);
+    setCloudFeedback("Chaves salvas neste navegador! Agora envie o link mágico para seu e-mail.");
+  }
+
+  async function handleSendMagicLink(e: React.FormEvent) {
+    e.preventDefault();
+    const client = getSupabaseClient();
+    if (!client) {
+      setCloudFeedback("Salve a URL e a Anon Key do Supabase primeiro.");
+      return;
+    }
+    setSyncBusy(true);
+    try {
+      const { error } = await client.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          emailRedirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
+        },
+      });
+      if (error) {
+        setCloudFeedback(`Erro: ${error.message}`);
+      } else {
+        setCloudFeedback("✨ Link mágico enviado! Abra seu e-mail no PC ou iPhone para conectar.");
+      }
+    } finally {
+      setSyncBusy(false);
+    }
+  }
+
+  async function handleSyncNow() {
+    setSyncBusy(true);
+    setCloudFeedback(null);
+    try {
+      const pulled = await pullCloudGameData();
+      if (pulled.error) {
+        setCloudFeedback(`Erro ao sincronizar: ${pulled.error}`);
+        return;
+      }
+
+      if (pulled.data) {
+        const remoteTime = new Date(pulled.data.updatedAt || pulled.updatedAt || 0).getTime();
+        const localTime = new Date(data.updatedAt || 0).getTime();
+        if (remoteTime > localTime) {
+          replaceGameData(pulled.data);
+          setCloudFeedback("☁️ Dados mais recentes baixados da nuvem com sucesso!");
+          pushToast({ kind: "reward", title: "Progresso sincronizado da nuvem!" });
+          return;
+        }
+      }
+
+      const pushed = await pushCloudGameData(data, subscription?.toJSON() ?? undefined);
+      if (!pushed.ok) {
+        setCloudFeedback(`Erro ao salvar na nuvem: ${pushed.error}`);
+      } else {
+        setCloudFeedback("✅ Progresso local salvo no Supabase com sucesso!");
+        pushToast({ kind: "info", title: "Sincronizado com o Supabase!" });
+      }
+    } finally {
+      setSyncBusy(false);
+    }
+  }
+
+  async function handleSignOut() {
+    const client = getSupabaseClient();
+    await client?.auth.signOut();
+    setUserEmail(null);
+    onCloudStatusChange(false);
+    setCloudFeedback("Sessão encerrada (seus dados locais continuam salvos).");
+  }
+
+  function handleDownloadFullBackup() {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `studyquest-backup-completo-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleRestoreBackup() {
+    try {
+      const parsed = JSON.parse(backupInput) as GameData;
+      if (!parsed || typeof parsed !== "object" || !parsed.profile || !parsed.campaign) {
+        pushToast({ kind: "error", title: "Arquivo de backup inválido." });
+        return;
+      }
+      replaceGameData(parsed);
+      setBackupInput("");
+      pushToast({ kind: "reward", title: "Backup completo restaurado com sucesso!" });
+      onClose();
+    } catch {
+      pushToast({ kind: "error", title: "JSON inválido." });
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xl rounded-2xl bg-card border border-border p-4 sm:p-5 shadow-2xl space-y-4 my-auto max-h-[90vh] overflow-y-auto"
+      >
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
+          <h2 className="text-base font-bold">⚙️ Notificações iPhone, Nuvem & Backup</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-2.5 py-1 rounded-lg bg-card-elevated text-xs font-bold cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Sub-abas */}
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setTab("push")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+              tab === "push" ? "bg-emerald-600 text-white" : "bg-card-elevated text-muted-foreground"
+            }`}
+          >
+            🔔 Push & Guia iPhone
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("cloud")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+              tab === "cloud" ? "bg-emerald-600 text-white" : "bg-card-elevated text-muted-foreground"
+            }`}
+          >
+            ☁️ Supabase (PC ↔ iPhone)
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("backup")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+              tab === "backup" ? "bg-emerald-600 text-white" : "bg-card-elevated text-muted-foreground"
+            }`}
+          >
+            💾 Backup Local
+          </button>
+        </div>
+
+        {/* ABA 1: PUSH & GUIA IPHONE */}
+        {tab === "push" && (
+          <div className="space-y-3.5 text-xs">
+            {/* Guia especial iPhone (iOS 16.4+) */}
+            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
+              <div className="font-bold text-emerald-400">📱 Passo a passo para o seu iPhone (iOS):</div>
+              <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
+                <li>
+                  Abra o link do StudyQuest no <strong>Safari</strong> do iPhone.
+                </li>
+                <li>
+                  Toque no botão <strong>Compartilhar (⎋)</strong> e escolha{" "}
+                  <strong className="text-foreground">&ldquo;Adicionar à Tela de Início (➕)&rdquo;</strong>.
+                </li>
+                <li>
+                  Abra o ícone <strong>StudyQuest</strong> criado na sua Tela de Início e toque em{" "}
+                  <strong className="text-foreground">&ldquo;Ativar Web Push&rdquo;</strong> abaixo!
+                </li>
+              </ol>
+            </div>
+
+            {/* Status & Assinatura Web Push VAPID */}
+            <div className="p-3.5 rounded-xl bg-card-elevated border border-border space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="font-bold">Web Push Nativo (VAPID R$ 0/mês)</div>
+                  <div className="text-muted-foreground">
+                    Status: {subscription ? "✅ Assinado neste aparelho" : "⚪ Ainda não assinado neste navegador"}
+                  </div>
+                </div>
+
+                {subscription ? (
+                  <button
+                    type="button"
+                    onClick={handleUnsubscribePush}
+                    className="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold cursor-pointer"
+                  >
+                    Desativar Push
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={pushBusy}
+                    onClick={handleSubscribePush}
+                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+                  >
+                    {pushBusy ? "Ativando..." : "Ativar Web Push"}
+                  </button>
+                )}
+              </div>
+
+              {/* Horários preferidos */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-border">
+                <label className="space-y-1">
+                  <span className="text-muted-foreground block">⚔️ Lembrete Motivacional:</span>
+                  <input
+                    type="time"
+                    value={data.settings.notifications.motivationalTime}
+                    onChange={(e) => updateNotifications({ motivationalTime: e.target.value })}
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border font-mono"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-muted-foreground block">🔥 Alerta da Fogueira (se não estudou):</span>
+                  <input
+                    type="time"
+                    value={data.settings.notifications.campfireAlertTime}
+                    onChange={(e) => updateNotifications({ campfireAlertTime: e.target.value })}
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border font-mono"
+                  />
+                </label>
+              </div>
+
+              {/* Botão de Teste Instantâneo + Silêncio Inteligente */}
+              <div className="pt-2 border-t border-border flex flex-wrap items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={respectShieldTest}
+                    onChange={(e) => setRespectShieldTest(e.target.checked)}
+                    className="accent-emerald-500"
+                  />
+                  <span>Respeitar Silêncio Inteligente (Dia Livre)</span>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={handleTestPush}
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer"
+                >
+                  🔔 Disparar Push de Teste Agora
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ABA 2: SUPABASE CLOUD SYNC */}
+        {tab === "cloud" && (
+          <div className="space-y-3.5 text-xs">
+            <div className="p-3.5 rounded-xl bg-card-elevated border border-border space-y-2">
+              <div className="font-bold">☁️ Sincronização Gratuita PC ↔ iPhone (Supabase)</div>
+              <p className="text-muted-foreground leading-relaxed">
+                O StudyQuest funciona 100% offline primeiro. Quando você criar seu projeto gratuito no Supabase, rode o arquivo{" "}
+                <code className="text-emerald-400">supabase/schema.sql</code> no SQL Editor e cole a URL + Anon Key abaixo (ou no{" "}
+                <code>.env.local</code>).
+              </p>
+            </div>
+
+            <form onSubmit={handleSaveSupabaseKeys} className="space-y-2.5">
+              <input
+                type="url"
+                placeholder="Project URL (https://xxxx.supabase.co)"
+                value={sbUrl}
+                onChange={(e) => setSbUrl(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-card-elevated border border-border font-mono"
+              />
+              <input
+                type="password"
+                placeholder="Anon Public Key (eyJhbGci...)"
+                value={sbKey}
+                onChange={(e) => setSbKey(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-card-elevated border border-border font-mono"
+              />
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  className="px-3.5 py-1.5 rounded-xl bg-card-elevated border border-emerald-500/40 text-emerald-400 font-semibold cursor-pointer"
+                >
+                  Salvar Chaves do Projeto
+                </button>
+              </div>
+            </form>
+
+            {userEmail ? (
+              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span>
+                    Conectado como <strong>{userEmail}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="text-rose-400 hover:underline cursor-pointer"
+                  >
+                    Sair
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  disabled={syncBusy}
+                  onClick={handleSyncNow}
+                  className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+                >
+                  {syncBusy ? "Sincronizando..." : "🔄 Sincronizar Agora (PC ↔ iPhone)"}
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleSendMagicLink}
+                className="p-3.5 rounded-xl bg-card-elevated border border-border space-y-2.5"
+              >
+                <div className="font-bold">Entrar com E-mail Mágico (sem senha)</div>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    required
+                    placeholder="seu-email@exemplo.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="flex-1 px-3 py-2 rounded-xl bg-card border border-border"
+                  />
+                  <button
+                    type="submit"
+                    disabled={syncBusy}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold shrink-0 cursor-pointer"
+                  >
+                    Enviar Link
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {cloudFeedback && (
+              <div className="p-2.5 rounded-xl bg-card-elevated border border-border text-amber-300">
+                {cloudFeedback}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ABA 3: BACKUP LOCAL COMPLETO */}
+        {tab === "backup" && (
+          <div className="space-y-3.5 text-xs">
+            <div className="p-3.5 rounded-xl bg-card-elevated border border-border flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="font-bold">Exportar Backup Completo (.json)</div>
+                <div className="text-muted-foreground">
+                  Inclui Nível, XP, Ouro, Trilha, Caderno de Revisão e Tickets.
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleDownloadFullBackup}
+                className="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer"
+              >
+                ⬇ Baixar Backup
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              <div className="font-bold">Restaurar de um JSON</div>
+              <textarea
+                rows={5}
+                value={backupInput}
+                onChange={(e) => setBackupInput(e.target.value)}
+                placeholder="Cole aqui o conteúdo do arquivo studyquest-backup-completo.json..."
+                className="w-full p-2.5 rounded-xl bg-card-elevated border border-border font-mono"
+              />
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        "Tem certeza que deseja resetar o progresso local para a trilha inicial de exemplo?",
+                      )
+                    ) {
+                      resetAllData();
+                      onClose();
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold cursor-pointer"
+                >
+                  Resetar Dados Locais
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!backupInput.trim()}
+                  onClick={handleRestoreBackup}
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-500 disabled:opacity-40 text-slate-950 font-bold cursor-pointer"
+                >
+                  Restaurar Backup
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
