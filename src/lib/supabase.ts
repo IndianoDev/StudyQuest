@@ -1,7 +1,9 @@
 "use client";
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { GameData } from "./types";
+import { levelInfo, streakStatus, toDateKey } from "./game";
+import { normalizeGameData } from "./seed";
+import type { AvatarVariant, CampfireVisitor, DateKey, GameData } from "./types";
 
 const LOCAL_CFG_KEY = "studyquest_supabase_cfg_v1";
 
@@ -36,6 +38,10 @@ export function getSupabaseConfig(): SupabaseRuntimeConfig | null {
   return null;
 }
 
+export function isSupabaseConfigured(): boolean {
+  return Boolean(getSupabaseConfig());
+}
+
 export function saveSupabaseConfigLocal(url: string, anonKey: string) {
   if (typeof window === "undefined") return;
   if (!url.trim() || !anonKey.trim()) {
@@ -66,6 +72,32 @@ export function getSupabaseClient(): SupabaseClient | null {
   return cachedClient;
 }
 
+export async function signInWithGoogle(): Promise<{ error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { error: "Supabase ainda não configurado." };
+
+  const redirectTo = typeof window !== "undefined" ? window.location.origin : undefined;
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo },
+  });
+  if (error) return { error: error.message };
+  return {};
+}
+
+export async function signInWithMagicLink(email: string): Promise<{ error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { error: "Supabase ainda não configurado." };
+
+  const redirectTo = typeof window !== "undefined" ? window.location.origin : undefined;
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim(),
+    options: { emailRedirectTo: redirectTo },
+  });
+  if (error) return { error: error.message };
+  return {};
+}
+
 export async function pullCloudGameData(): Promise<{
   data?: GameData;
   updatedAt?: string;
@@ -77,7 +109,7 @@ export async function pullCloudGameData(): Promise<{
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Faça login com seu e-mail para sincronizar." };
+  if (!user) return { error: "Faça login para sincronizar." };
 
   const { data, error } = await supabase
     .from("studyquest_states")
@@ -88,7 +120,7 @@ export async function pullCloudGameData(): Promise<{
   if (error) return { error: error.message };
   if (!data) return {};
   return {
-    data: data.game_data as GameData,
+    data: normalizeGameData(data.game_data as Partial<GameData>),
     updatedAt: data.updated_at as string,
   };
 }
@@ -105,13 +137,14 @@ export async function pushCloudGameData(
   } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Usuário não autenticado." };
 
+  const nowIso = gameData.updatedAt || new Date().toISOString();
   const payload: Record<string, unknown> = {
     user_id: user.id,
     game_data: gameData,
     xp: gameData.profile.xp,
     gold: gameData.profile.gold,
     streak_count: gameData.streak.count,
-    updated_at: gameData.updatedAt || new Date().toISOString(),
+    updated_at: nowIso,
   };
   if (pushSub !== undefined) {
     payload.push_subscription = pushSub;
@@ -122,5 +155,139 @@ export async function pushCloudGameData(
     .upsert(payload, { onConflict: "user_id" });
 
   if (error) return { ok: false, error: error.message };
+
+  // Atualiza resumo público seguro para a Fogueira Comunitária (sem e-mail, cursos ou notas)
+  const lvl = levelInfo(gameData.profile.xp).level;
+  const streak = streakStatus(gameData);
+  await supabase
+    .from("public_profiles")
+    .upsert(
+      {
+        user_id: user.id,
+        display_name: gameData.profile.name.trim().slice(0, 32) || "Aventureiro",
+        avatar: gameData.profile.avatar === "female" ? "female" : "male",
+        level: lvl,
+        streak_count: streak.count,
+        last_study_date: gameData.streak.lastStudyDate ?? null,
+        updated_at: nowIso,
+      },
+      { onConflict: "user_id" },
+    )
+    .then(
+      () => {},
+      () => {},
+    );
+
+  return { ok: true };
+}
+
+interface PublicProfileRow {
+  user_id: string;
+  display_name: string;
+  avatar: string;
+  level: number;
+  streak_count: number;
+  last_study_date: string;
+}
+
+interface ReactionRow {
+  from_user_id: string;
+  to_user_id: string;
+}
+
+/**
+ * Busca até 5 visitantes reais da comunidade que estudaram hoje para sentarem ao redor da fogueira,
+ * além da contagem de reações 🔥 enviadas e recebidas hoje.
+ */
+export async function fetchCampfireVisitors(
+  todayKey: DateKey = toDateKey(),
+): Promise<{ visitors: CampfireVisitor[]; receivedReactionsToday: number; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { visitors: [], receivedReactionsToday: 0 };
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { visitors: [], receivedReactionsToday: 0 };
+
+  const { data: rows, error } = await supabase
+    .from("public_profiles")
+    .select("user_id, display_name, avatar, level, streak_count, last_study_date")
+    .eq("last_study_date", todayKey)
+    .neq("user_id", user.id)
+    .order("updated_at", { ascending: false })
+    .limit(5);
+
+  if (error) {
+    return { visitors: [], receivedReactionsToday: 0, error: error.message };
+  }
+
+  const profileRows = (rows ?? []) as PublicProfileRow[];
+  const targetIds = [...profileRows.map((r) => r.user_id), user.id];
+
+  const { data: reactionRows } = await supabase
+    .from("campfire_reactions")
+    .select("from_user_id, to_user_id")
+    .eq("date_key", todayKey)
+    .in("to_user_id", targetIds);
+
+  const reactions = (reactionRows ?? []) as ReactionRow[];
+
+  const countMap = new Map<string, number>();
+  const reactedByMeSet = new Set<string>();
+  let receivedReactionsToday = 0;
+
+  for (const r of reactions) {
+    if (r.to_user_id === user.id) {
+      receivedReactionsToday += 1;
+    } else {
+      countMap.set(r.to_user_id, (countMap.get(r.to_user_id) ?? 0) + 1);
+      if (r.from_user_id === user.id) {
+        reactedByMeSet.add(r.to_user_id);
+      }
+    }
+  }
+
+  const visitors: CampfireVisitor[] = profileRows.map((row) => ({
+    userId: row.user_id,
+    displayName: row.display_name || "Aventureiro",
+    avatar: (row.avatar === "female" ? "female" : "male") as AvatarVariant,
+    level: Math.max(1, Number(row.level) || 1),
+    streakCount: Math.max(0, Number(row.streak_count) || 0),
+    lastStudyDate: row.last_study_date,
+    reactionCount: countMap.get(row.user_id) ?? 0,
+    reactedByMe: reactedByMeSet.has(row.user_id),
+  }));
+
+  return { visitors, receivedReactionsToday };
+}
+
+/** Envia uma reação rápida 🔥 para outro aventureiro na fogueira (limite de 1 por dia/amigo) */
+export async function sendCampfireReaction(
+  toUserId: string,
+  todayKey: DateKey = toDateKey(),
+): Promise<{ ok: boolean; alreadyReacted?: boolean; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { ok: false, error: "Supabase não configurado." };
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Faça login para reagir na fogueira." };
+
+  const { error } = await supabase.from("campfire_reactions").insert({
+    from_user_id: user.id,
+    to_user_id: toUserId,
+    date_key: todayKey,
+    emoji: "🔥",
+  });
+
+  if (error) {
+    if (error.code === "23505") {
+      return { ok: true, alreadyReacted: true };
+    }
+    return { ok: false, error: error.message };
+  }
+
   return { ok: true };
 }

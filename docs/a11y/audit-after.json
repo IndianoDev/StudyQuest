@@ -1,0 +1,199 @@
+{
+  "label": "after",
+  "timestamp": "2026-12-20T19:47:08.384Z",
+  "baseUrl": "http://localhost:3000",
+  "axeResults": [
+    {
+      "screen": "map",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "grimoire",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "shop",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "bag",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "modal-settings",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "modal-onboarding",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "map",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "grimoire",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "shop",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "bag",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "modal-settings",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "modal-onboarding",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "map",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "grimoire",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "shop",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "bag",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "modal-settings",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "modal-onboarding",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "map",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "grimoire",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "shop",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "bag",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "modal-settings",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "screen": "modal-onboarding",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 0,
+      "violations": []
+    }
+  ],
+  "keyboardAudit": {
+    "tabSamplesCount": 12,
+    "missingFocusCount": 0,
+    "canvasInfo": {
+      "role": "img",
+      "ariaLabel": "Mapa 2D interativo da trilha Jornada Arquiteto FullCycle com 2 paradas, nível 2, fogueira de 3 dias e 0 visitante(s) na fogueira hoje. Use Tab para navegar pelas paradas e visitantes.",
+      "ariaDescribedBy": null,
+      "ariaHidden": null,
+      "srSummaryExists": true
+    },
+    "rmCheck": {
+      "matches": true
+    },
+    "findings": []
+  },
+  "summary": {
+    "critical": 0,
+    "serious": 0,
+    "moderate": 0,
+    "minor": 0,
+    "totalViolations": 0,
+    "totalNodes": 0
+  },
+  "uniqueRules": []
+}

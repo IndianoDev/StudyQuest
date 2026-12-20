@@ -1,0 +1,1812 @@
+{
+  "label": "before",
+  "timestamp": "2026-12-20T19:35:48.903Z",
+  "baseUrl": "http://localhost:3000",
+  "axeResults": [
+    {
+      "screen": "map",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "grimoire",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 3,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".bg-emerald-600.text-white.shadow-sm",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-600 text-white shadow-sm\">🛠️ Editor da Trilha (2 paradas)</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-emerald-500",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Nova Região no Mapa</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": [
+            {
+              "target": "input[value=\"Jornada Arquiteto FullCycle\"]",
+              "html": "<input class=\"w-full px-2.5 py-1.5 rounded-lg bg-card-elevated border border-border text-xs font-bold focus:outline-none focus:border-emerald-500\" type=\"text\" value=\"Jornada Arquit",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            },
+            {
+              "target": ".bg-transparent",
+              "html": "<input class=\"text-xs font-bold bg-transparent border-b border-transparent focus:border-emerald-500 focus:outline-none min-w-[160px] flex-1\" type=\"text\" value=\"Docker do Zero ao Co",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "shop",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 2,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Novo Prêmio</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "bag",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 2,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow cursor-pointer\">✨ Usar Ticket Hoje</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "modal-settings",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 3,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".bg-emerald-600.text-white.shadow-sm",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-600 text-white shadow-sm\">🛠️ Editor da Trilha (2 paradas)</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".gap-3.flex-wrap.justify-between > .hover\\:bg-emerald-500.bg-emerald-600.text-white",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Nova Região no Mapa</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".max-w-xl > .flex-wrap.gap-1\\.5.flex > .bg-emerald-600.text-white.px-3",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer bg-emerald-600 text-white\">🔔 Push &amp; Guia iPhone</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-emerald-500.px-3\\.5.bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer\">Ativar Web Push</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": [
+            {
+              "target": "input[value=\"Jornada Arquiteto FullCycle\"]",
+              "html": "<input class=\"w-full px-2.5 py-1.5 rounded-lg bg-card-elevated border border-border text-xs font-bold focus:outline-none focus:border-emerald-500\" type=\"text\" value=\"Jornada Arquit",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            },
+            {
+              "target": ".bg-transparent",
+              "html": "<input class=\"text-xs font-bold bg-transparent border-b border-transparent focus:border-emerald-500 focus:outline-none min-w-[160px] flex-1\" type=\"text\" value=\"Docker do Zero ao Co",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "modal-onboarding",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "map",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "grimoire",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 3,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".warm-glass-elevated.px-2\\.5.font-bold > .text-amber-300.font-tabular",
+              "html": "<span class=\"font-tabular text-amber-300\">240</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #f3e9d7, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-amber-950\\/55 > .font-tabular",
+              "html": "<span class=\"font-tabular\">3 dias</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.89 (foreground color: #ffd6a7, background color: #967b67, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".border-amber-300\\/40.bg-amber-400\\/20[aria-current=\"page\"] > span",
+              "html": "<span>Grimório</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.01 (foreground color: #fee685, background color: #fae7b7, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-600.text-white.shadow-sm",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-600 text-white shadow-sm\">🛠️ Editor da Trilha (2 paradas)</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-emerald-500",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Nova Região no Mapa</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-amber-500\\/25",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 font-semibold transition cursor-pointer\">📚 CONF",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #fbe8c9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-purple-500\\/15 > span:nth-child(2)",
+              "html": "<span>Udemy</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.36 (foreground color: #dab2ff, background color: #efdcef, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-500\\/15",
+              "html": "<button type=\"button\" class=\"px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold cursor-pointer\">+ Aulas</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.56 (foreground color: #00d492, background color: #d5eddb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-rose-500\\/10",
+              "html": "<button type=\"button\" class=\"px-2 py-1 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 cursor-pointer\">Excluir</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.65 (foreground color: #ff637e, background color: #fbf6ec, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(1) > .shrink-0.gap-2.flex > .text-emerald-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-emerald-400\">+40XP</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.62 (foreground color: #00d492, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(1) > .shrink-0.gap-2.flex > .text-amber-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-amber-400\">+30🪙</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.44 (foreground color: #ffb900, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(2) > .shrink-0.gap-2.flex > .text-emerald-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-emerald-400\">+40XP</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.62 (foreground color: #00d492, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(2) > .shrink-0.gap-2.flex > .text-amber-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-amber-400\">+30🪙</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.44 (foreground color: #ffb900, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": [
+            {
+              "target": "input[value=\"Jornada Arquiteto FullCycle\"]",
+              "html": "<input class=\"w-full px-2.5 py-1.5 rounded-lg bg-card-elevated border border-border text-xs font-bold focus:outline-none focus:border-emerald-500\" type=\"text\" value=\"Jornada Arquit",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            },
+            {
+              "target": ".bg-transparent",
+              "html": "<input class=\"text-xs font-bold bg-transparent border-b border-transparent focus:border-emerald-500 focus:outline-none min-w-[160px] flex-1\" type=\"text\" value=\"Docker do Zero ao Co",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "shop",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 2,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".px-2\\.5.warm-glass-elevated.py-1\\.5 > .text-amber-300.font-tabular",
+              "html": "<span class=\"font-tabular text-amber-300\">240</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #f3e9d7, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-amber-950\\/55 > .font-tabular",
+              "html": "<span class=\"font-tabular\">3 dias</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.89 (foreground color: #ffd6a7, background color: #967b67, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".border-amber-300\\/40.bg-amber-400\\/20[aria-current=\"page\"] > span",
+              "html": "<span>Taverna</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.15 (foreground color: #fee685, background color: #ecd5a0, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".border-amber-500\\/35",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/35 text-xs font-semibold cursor-pointer\">🎟️ Ver Mochila (1)</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.43 (foreground color: #ffb900, background color: #fbe8c9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Novo Prêmio</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated > .border-border\\/70.space-y-2.pt-2 > .gap-2.justify-between.items-center > .font-mono.hover\\:underline.text-amber-400",
+              "html": "<button type=\"button\" title=\"Clique para ajustar o custo deste prêmio\" class=\"text-xs font-mono font-bold text-amber-400 hover:underline cursor-pointer\">🪙 100 Ouro</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.38 (foreground color: #ffb900, background color: #efe5d4, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".py-0\\.5",
+              "html": "<span class=\"inline-block text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold\">🛡️ Protege Fogueira + Pausa Cobranças</",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.45 (foreground color: #00d492, background color: #cfe5cf, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/60 > .border-border\\/70.space-y-2.pt-2 > .gap-2.justify-between.items-center > .font-mono.hover\\:underline.text-amber-400",
+              "html": "<button type=\"button\" title=\"Clique para ajustar o custo deste prêmio\" class=\"text-xs font-mono font-bold text-amber-400 hover:underline cursor-pointer\">🪙 300 Ouro</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.46 (foreground color: #ffb900, background color: #f4ecde, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "bag",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 2,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".px-2\\.5.py-1\\.5.warm-glass-elevated > .text-amber-300.font-tabular",
+              "html": "<span class=\"font-tabular text-amber-300\">240</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #f3e9d7, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-amber-950\\/55 > .font-tabular",
+              "html": "<span class=\"font-tabular\">3 dias</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.89 (foreground color: #ffd6a7, background color: #967b67, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".border-amber-300\\/40.bg-amber-400\\/20[aria-current=\"page\"] > span:nth-child(2)",
+              "html": "<span>Tickets</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.15 (foreground color: #fee685, background color: #ecd5a0, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow cursor-pointer\">✨ Usar Ticket Hoje</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "modal-settings",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 3,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".warm-glass-elevated.px-2\\.5.gap-1\\.5 > .text-amber-300.font-tabular",
+              "html": "<span class=\"font-tabular text-amber-300\">240</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #f3e9d7, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-amber-950\\/55 > .font-tabular",
+              "html": "<span class=\"font-tabular\">3 dias</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.89 (foreground color: #ffd6a7, background color: #967b67, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".border-amber-300\\/40.bg-amber-400\\/20[aria-current=\"page\"] > span",
+              "html": "<span>Grimório</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.01 (foreground color: #fee685, background color: #fae7b7, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-600.text-white.shadow-sm",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-600 text-white shadow-sm\">🛠️ Editor da Trilha (2 paradas)</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".gap-3.flex-wrap.justify-between > .hover\\:bg-emerald-500.bg-emerald-600.text-white",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Nova Região no Mapa</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-amber-500\\/25",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 font-semibold transition cursor-pointer\">📚 CONF",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #fbe8c9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-purple-500\\/15 > span:nth-child(2)",
+              "html": "<span>Udemy</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.36 (foreground color: #dab2ff, background color: #efdcef, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-500\\/15",
+              "html": "<button type=\"button\" class=\"px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold cursor-pointer\">+ Aulas</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.56 (foreground color: #00d492, background color: #d5eddb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-rose-500\\/10",
+              "html": "<button type=\"button\" class=\"px-2 py-1 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 cursor-pointer\">Excluir</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.65 (foreground color: #ff637e, background color: #fbf6ec, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(1) > .shrink-0.gap-2.flex > .text-emerald-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-emerald-400\">+40XP</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.62 (foreground color: #00d492, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(1) > .shrink-0.gap-2.flex > .text-amber-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-amber-400\">+30🪙</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.44 (foreground color: #ffb900, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(2) > .shrink-0.gap-2.flex > .text-emerald-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-emerald-400\">+40XP</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.62 (foreground color: #00d492, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(2) > .shrink-0.gap-2.flex > .text-amber-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-amber-400\">+30🪙</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.44 (foreground color: #ffb900, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".max-w-xl > .flex-wrap.gap-1\\.5.flex > .bg-emerald-600.text-white.px-3",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer bg-emerald-600 text-white\">🔔 Push &amp; Guia iPhone</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-500\\/10 > .text-emerald-400.font-bold",
+              "html": "<div class=\"font-bold text-emerald-400\">📱 Passo a passo para o seu iPhone (iOS):</div>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.64 (foreground color: #00d492, background color: #e2f0e1, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-emerald-500.px-3\\.5.bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer\">Ativar Web Push</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": [
+            {
+              "target": "input[value=\"Jornada Arquiteto FullCycle\"]",
+              "html": "<input class=\"w-full px-2.5 py-1.5 rounded-lg bg-card-elevated border border-border text-xs font-bold focus:outline-none focus:border-emerald-500\" type=\"text\" value=\"Jornada Arquit",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            },
+            {
+              "target": ".bg-transparent",
+              "html": "<input class=\"text-xs font-bold bg-transparent border-b border-transparent focus:border-emerald-500 focus:outline-none min-w-[160px] flex-1\" type=\"text\" value=\"Docker do Zero ao Co",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "modal-onboarding",
+      "viewport": "desktop",
+      "theme": "light",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "map",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "grimoire",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 3,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".bg-emerald-600.text-white.shadow-sm",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-600 text-white shadow-sm\">🛠️ Editor da Trilha (2 paradas)</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-emerald-500",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Nova Região no Mapa</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": [
+            {
+              "target": "input[value=\"Jornada Arquiteto FullCycle\"]",
+              "html": "<input class=\"w-full px-2.5 py-1.5 rounded-lg bg-card-elevated border border-border text-xs font-bold focus:outline-none focus:border-emerald-500\" type=\"text\" value=\"Jornada Arquit",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            },
+            {
+              "target": ".bg-transparent",
+              "html": "<input class=\"text-xs font-bold bg-transparent border-b border-transparent focus:border-emerald-500 focus:outline-none min-w-[160px] flex-1\" type=\"text\" value=\"Docker do Zero ao Co",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "shop",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 2,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Novo Prêmio</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "bag",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 2,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow cursor-pointer\">✨ Usar Ticket Hoje</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "modal-settings",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 3,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".bg-emerald-600.text-white.shadow-sm",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-600 text-white shadow-sm\">🛠️ Editor da Trilha (2 paradas)</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".gap-3.flex-wrap.justify-between > .hover\\:bg-emerald-500.bg-emerald-600.text-white",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Nova Região no Mapa</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".max-w-xl > .flex-wrap.gap-1\\.5.flex > .bg-emerald-600.text-white.px-3",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer bg-emerald-600 text-white\">🔔 Push &amp; Guia iPhone</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-emerald-500.px-3\\.5.bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer\">Ativar Web Push</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": [
+            {
+              "target": "input[value=\"Jornada Arquiteto FullCycle\"]",
+              "html": "<input class=\"w-full px-2.5 py-1.5 rounded-lg bg-card-elevated border border-border text-xs font-bold focus:outline-none focus:border-emerald-500\" type=\"text\" value=\"Jornada Arquit",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            },
+            {
+              "target": ".bg-transparent",
+              "html": "<input class=\"text-xs font-bold bg-transparent border-b border-transparent focus:border-emerald-500 focus:outline-none min-w-[160px] flex-1\" type=\"text\" value=\"Docker do Zero ao Co",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "modal-onboarding",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "map",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "grimoire",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 3,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".gap-1.warm-glass-elevated.rounded-full > .text-amber-300.font-tabular",
+              "html": "<span class=\"font-tabular text-amber-300\">240</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #f3e9d7, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-amber-950\\/60 > .font-tabular",
+              "html": "<span class=\"font-tabular\">3d</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.38 (foreground color: #ffd6a7, background color: #8d6f5c, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-600.text-white.shadow-sm",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-600 text-white shadow-sm\">🛠️ Editor da Trilha (2 paradas)</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-emerald-500",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Nova Região no Mapa</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-amber-500\\/25",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 font-semibold transition cursor-pointer\">📚 CONF",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #fbe8c9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-purple-500\\/15 > span:nth-child(2)",
+              "html": "<span>Udemy</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.36 (foreground color: #dab2ff, background color: #efdcef, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-500\\/15",
+              "html": "<button type=\"button\" class=\"px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold cursor-pointer\">+ Aulas</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.56 (foreground color: #00d492, background color: #d5eddb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-rose-500\\/10",
+              "html": "<button type=\"button\" class=\"px-2 py-1 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 cursor-pointer\">Excluir</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.65 (foreground color: #ff637e, background color: #fbf6ec, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(1) > .shrink-0.gap-2.flex > .text-emerald-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-emerald-400\">+40XP</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.62 (foreground color: #00d492, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(1) > .shrink-0.gap-2.flex > .text-amber-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-amber-400\">+30🪙</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.44 (foreground color: #ffb900, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(2) > .shrink-0.gap-2.flex > .text-emerald-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-emerald-400\">+40XP</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.62 (foreground color: #00d492, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(2) > .shrink-0.gap-2.flex > .text-amber-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-amber-400\">+30🪙</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.44 (foreground color: #ffb900, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": [
+            {
+              "target": "input[value=\"Jornada Arquiteto FullCycle\"]",
+              "html": "<input class=\"w-full px-2.5 py-1.5 rounded-lg bg-card-elevated border border-border text-xs font-bold focus:outline-none focus:border-emerald-500\" type=\"text\" value=\"Jornada Arquit",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            },
+            {
+              "target": ".bg-transparent",
+              "html": "<input class=\"text-xs font-bold bg-transparent border-b border-transparent focus:border-emerald-500 focus:outline-none min-w-[160px] flex-1\" type=\"text\" value=\"Docker do Zero ao Co",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "shop",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 2,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".px-2.gap-1.py-1:nth-child(1) > .text-amber-300.font-tabular",
+              "html": "<span class=\"font-tabular text-amber-300\">240</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #f3e9d7, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-amber-950\\/60 > .font-tabular",
+              "html": "<span class=\"font-tabular\">3d</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.38 (foreground color: #ffd6a7, background color: #8d6f5c, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".border-amber-500\\/35",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/35 text-xs font-semibold cursor-pointer\">🎟️ Ver Mochila (1)</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.43 (foreground color: #ffb900, background color: #fbe8c9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Novo Prêmio</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated > .border-border\\/70.space-y-2.pt-2 > .gap-2.justify-between.items-center > .font-mono.hover\\:underline.text-amber-400",
+              "html": "<button type=\"button\" title=\"Clique para ajustar o custo deste prêmio\" class=\"text-xs font-mono font-bold text-amber-400 hover:underline cursor-pointer\">🪙 100 Ouro</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.38 (foreground color: #ffb900, background color: #efe5d4, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".py-0\\.5",
+              "html": "<span class=\"inline-block text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold\">🛡️ Protege Fogueira + Pausa Cobranças</",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.45 (foreground color: #00d492, background color: #cfe5cf, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/60 > .border-border\\/70.space-y-2.pt-2 > .gap-2.justify-between.items-center > .font-mono.hover\\:underline.text-amber-400",
+              "html": "<button type=\"button\" title=\"Clique para ajustar o custo deste prêmio\" class=\"text-xs font-mono font-bold text-amber-400 hover:underline cursor-pointer\">🪙 300 Ouro</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.46 (foreground color: #ffb900, background color: #f4ecde, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "bag",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 2,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".px-2.gap-1.py-1:nth-child(1) > .text-amber-300.font-tabular",
+              "html": "<span class=\"font-tabular text-amber-300\">240</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #f3e9d7, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-amber-950\\/60 > .font-tabular",
+              "html": "<span class=\"font-tabular\">3d</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.38 (foreground color: #ffd6a7, background color: #8d6f5c, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow cursor-pointer\">✨ Usar Ticket Hoje</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".border-amber-300\\/35 > span:nth-child(2)",
+              "html": "<span>Tickets</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.01 (foreground color: #fee685, background color: #fae6b7, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "modal-settings",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 3,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": [
+            {
+              "target": ".gap-1.warm-glass-elevated.rounded-full > .text-amber-300.font-tabular",
+              "html": "<span class=\"font-tabular text-amber-300\">240</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #f3e9d7, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-amber-950\\/60 > .font-tabular",
+              "html": "<span class=\"font-tabular\">3d</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.38 (foreground color: #ffd6a7, background color: #8d6f5c, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-600.text-white.shadow-sm",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-emerald-600 text-white shadow-sm\">🛠️ Editor da Trilha (2 paradas)</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".gap-3.flex-wrap.justify-between > .hover\\:bg-emerald-500.bg-emerald-600.text-white",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer\">+ Nova Região no Mapa</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-amber-500\\/25",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 font-semibold transition cursor-pointer\">📚 CONF",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.2 (foreground color: #ffd230, background color: #fbe8c9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-purple-500\\/15 > span:nth-child(2)",
+              "html": "<span>Udemy</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.36 (foreground color: #dab2ff, background color: #efdcef, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-500\\/15",
+              "html": "<button type=\"button\" class=\"px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold cursor-pointer\">+ Aulas</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.56 (foreground color: #00d492, background color: #d5eddb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-rose-500\\/10",
+              "html": "<button type=\"button\" class=\"px-2 py-1 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 cursor-pointer\">Excluir</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.65 (foreground color: #ff637e, background color: #fbf6ec, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(1) > .shrink-0.gap-2.flex > .text-emerald-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-emerald-400\">+40XP</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.62 (foreground color: #00d492, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(1) > .shrink-0.gap-2.flex > .text-amber-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-amber-400\">+30🪙</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.44 (foreground color: #ffb900, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(2) > .shrink-0.gap-2.flex > .text-emerald-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-emerald-400\">+40XP</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.62 (foreground color: #00d492, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-card-elevated\\/70.justify-between.px-2\\.5:nth-child(2) > .shrink-0.gap-2.flex > .text-amber-400.font-mono.text-\\[11px\\]",
+              "html": "<span class=\"font-mono text-[11px] text-amber-400\">+30🪙</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.44 (foreground color: #ffb900, background color: #f3eadb, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".max-w-xl > .flex-wrap.gap-1\\.5.flex > .bg-emerald-600.text-white.px-3",
+              "html": "<button type=\"button\" class=\"px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer bg-emerald-600 text-white\">🔔 Push &amp; Guia iPhone</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".bg-emerald-500\\/10 > .text-emerald-400.font-bold",
+              "html": "<div class=\"font-bold text-emerald-400\">📱 Passo a passo para o seu iPhone (iOS):</div>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.64 (foreground color: #00d492, background color: #e2f0e1, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".hover\\:bg-emerald-500.px-3\\.5.bg-emerald-600",
+              "html": "<button type=\"button\" class=\"px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer\">Ativar Web Push</button>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #ffffff, background color: #009966, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": [
+            {
+              "target": "input[value=\"Jornada Arquiteto FullCycle\"]",
+              "html": "<input class=\"w-full px-2.5 py-1.5 rounded-lg bg-card-elevated border border-border text-xs font-bold focus:outline-none focus:border-emerald-500\" type=\"text\" value=\"Jornada Arquit",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            },
+            {
+              "target": ".bg-transparent",
+              "html": "<input class=\"text-xs font-bold bg-transparent border-b border-transparent focus:border-emerald-500 focus:outline-none min-w-[160px] flex-1\" type=\"text\" value=\"Docker do Zero ao Co",
+              "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "screen": "modal-onboarding",
+      "viewport": "mobile",
+      "theme": "light",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "help": "Zooming and scaling must not be disabled",
+          "tags": [
+            "wcag2aa",
+            "wcag144"
+          ],
+          "nodes": [
+            {
+              "target": "meta[name=\"viewport\"]",
+              "html": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover\">",
+              "failureSummary": "Fix any of the following:\n  maximum-scale=1 on <meta> tag disables zooming on mobile devices"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "keyboardAudit": {
+    "tabSamplesCount": 12,
+    "missingFocusCount": 0,
+    "canvasInfo": {
+      "role": null,
+      "ariaLabel": null,
+      "ariaDescribedBy": null,
+      "ariaHidden": null,
+      "srSummaryExists": false
+    },
+    "rmCheck": {
+      "matches": true
+    },
+    "findings": [
+      {
+        "severity": "serious",
+        "wcag": "1.1.1 Non-text Content",
+        "issue": "O <canvas> principal do Mapa 2D não possui role/aria-label nem resumo textual equivalente para leitores de tela."
+      },
+      {
+        "severity": "serious",
+        "wcag": "1.4.10 Reflow",
+        "issue": "HUD superior sofre overflow horizontal em 1280px; botões fora da tela: Personagem: Dev Masculino — clique para trocar para Dev Feminina, Alternar iluminação do mapa 2D (Hora Real), Ativar tema claro pergaminho, Notificações Push, Conta e Sincronização Nuvem, Sair ou trocar usuário e trilha inicial"
+      },
+      {
+        "severity": "serious",
+        "wcag": "4.1.2 Name, Role, Value / 2.1.2 No Keyboard Trap",
+        "issue": "Modal aberto pelo topo não declara role='dialog' e aria-modal='true'."
+      }
+    ]
+  },
+  "summary": {
+    "critical": 8,
+    "serious": 16,
+    "moderate": 24,
+    "minor": 0,
+    "totalViolations": 48,
+    "totalNodes": 135
+  },
+  "uniqueRules": [
+    {
+      "impact": "moderate",
+      "id": "meta-viewport",
+      "help": "Zooming and scaling must not be disabled",
+      "tags": [
+        "wcag2aa",
+        "wcag144"
+      ],
+      "occurrences": [
+        {
+          "screen": "map",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "grimoire",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "shop",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "bag",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "modal-onboarding",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "map",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "grimoire",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "shop",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "bag",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "modal-onboarding",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "map",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "grimoire",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "shop",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "bag",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "modal-onboarding",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "map",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "grimoire",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "shop",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "bag",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        },
+        {
+          "screen": "modal-onboarding",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 1,
+          "sampleTarget": "meta[name=\"viewport\"]"
+        }
+      ]
+    },
+    {
+      "impact": "serious",
+      "id": "color-contrast",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "tags": [
+        "wcag2aa",
+        "wcag143"
+      ],
+      "occurrences": [
+        {
+          "screen": "grimoire",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 2,
+          "sampleTarget": ".bg-emerald-600.text-white.shadow-sm"
+        },
+        {
+          "screen": "shop",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": ".bg-emerald-600"
+        },
+        {
+          "screen": "bag",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": ".bg-emerald-600"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 4,
+          "sampleTarget": ".bg-emerald-600.text-white.shadow-sm"
+        },
+        {
+          "screen": "grimoire",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 13,
+          "sampleTarget": ".warm-glass-elevated.px-2\\.5.font-bold > .text-amber-300.font-tabular"
+        },
+        {
+          "screen": "shop",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 8,
+          "sampleTarget": ".px-2\\.5.warm-glass-elevated.py-1\\.5 > .text-amber-300.font-tabular"
+        },
+        {
+          "screen": "bag",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 4,
+          "sampleTarget": ".px-2\\.5.py-1\\.5.warm-glass-elevated > .text-amber-300.font-tabular"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 16,
+          "sampleTarget": ".warm-glass-elevated.px-2\\.5.gap-1\\.5 > .text-amber-300.font-tabular"
+        },
+        {
+          "screen": "grimoire",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 2,
+          "sampleTarget": ".bg-emerald-600.text-white.shadow-sm"
+        },
+        {
+          "screen": "shop",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": ".bg-emerald-600"
+        },
+        {
+          "screen": "bag",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 1,
+          "sampleTarget": ".bg-emerald-600"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 4,
+          "sampleTarget": ".bg-emerald-600.text-white.shadow-sm"
+        },
+        {
+          "screen": "grimoire",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 12,
+          "sampleTarget": ".gap-1.warm-glass-elevated.rounded-full > .text-amber-300.font-tabular"
+        },
+        {
+          "screen": "shop",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 7,
+          "sampleTarget": ".px-2.gap-1.py-1:nth-child(1) > .text-amber-300.font-tabular"
+        },
+        {
+          "screen": "bag",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 4,
+          "sampleTarget": ".px-2.gap-1.py-1:nth-child(1) > .text-amber-300.font-tabular"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 15,
+          "sampleTarget": ".gap-1.warm-glass-elevated.rounded-full > .text-amber-300.font-tabular"
+        }
+      ]
+    },
+    {
+      "impact": "critical",
+      "id": "label",
+      "help": "Form elements must have labels",
+      "tags": [
+        "wcag2a",
+        "wcag412"
+      ],
+      "occurrences": [
+        {
+          "screen": "grimoire",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 2,
+          "sampleTarget": "input[value=\"Jornada Arquiteto FullCycle\"]"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "desktop",
+          "theme": "dark",
+          "count": 2,
+          "sampleTarget": "input[value=\"Jornada Arquiteto FullCycle\"]"
+        },
+        {
+          "screen": "grimoire",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 2,
+          "sampleTarget": "input[value=\"Jornada Arquiteto FullCycle\"]"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "desktop",
+          "theme": "light",
+          "count": 2,
+          "sampleTarget": "input[value=\"Jornada Arquiteto FullCycle\"]"
+        },
+        {
+          "screen": "grimoire",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 2,
+          "sampleTarget": "input[value=\"Jornada Arquiteto FullCycle\"]"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "mobile",
+          "theme": "dark",
+          "count": 2,
+          "sampleTarget": "input[value=\"Jornada Arquiteto FullCycle\"]"
+        },
+        {
+          "screen": "grimoire",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 2,
+          "sampleTarget": "input[value=\"Jornada Arquiteto FullCycle\"]"
+        },
+        {
+          "screen": "modal-settings",
+          "viewport": "mobile",
+          "theme": "light",
+          "count": 2,
+          "sampleTarget": "input[value=\"Jornada Arquiteto FullCycle\"]"
+        }
+      ]
+    }
+  ]
+}

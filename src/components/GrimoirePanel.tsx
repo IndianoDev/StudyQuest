@@ -32,7 +32,11 @@ const SAMPLE_JSON_TEMPLATE = JSON.stringify(
   2,
 );
 
-export function GrimoirePanel() {
+export function GrimoirePanel({
+  initialSubTab = "builder",
+}: {
+  initialSubTab?: "builder" | "notebook" | "import";
+} = {}) {
   const data = useStudyQuestStore((s) => s.data);
   const setCampaignTitle = useStudyQuestStore((s) => s.setCampaignTitle);
   const toggleFreeRoam = useStudyQuestStore((s) => s.toggleFreeRoam);
@@ -47,10 +51,11 @@ export function GrimoirePanel() {
   const addLessonsBulk = useStudyQuestStore((s) => s.addLessonsBulk);
   const deleteLesson = useStudyQuestStore((s) => s.deleteLesson);
   const importCampaign = useStudyQuestStore((s) => s.importCampaign);
+  const loadPresetCampaign = useStudyQuestStore((s) => s.loadPresetCampaign);
   const saveLessonSummary = useStudyQuestStore((s) => s.saveLessonSummary);
   const pushToast = useStudyQuestStore((s) => s.pushToast);
 
-  const [subTab, setSubTab] = useState<"builder" | "notebook" | "import">("builder");
+  const [subTab, setSubTab] = useState<"builder" | "notebook" | "import">(initialSubTab);
   const [expandedRegionId, setExpandedRegionId] = useState<string | null>(
     data.campaign.regions[0]?.id ?? null,
   );
@@ -194,7 +199,7 @@ export function GrimoirePanel() {
             onClick={() => setSubTab("builder")}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
               subTab === "builder"
-                ? "bg-emerald-600 text-white shadow-sm"
+                ? "bg-emerald-700 text-white shadow-sm"
                 : "bg-card-elevated text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -205,7 +210,7 @@ export function GrimoirePanel() {
             onClick={() => setSubTab("notebook")}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
               subTab === "notebook"
-                ? "bg-emerald-600 text-white shadow-sm"
+                ? "bg-emerald-700 text-white shadow-sm"
                 : "bg-card-elevated text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -216,7 +221,7 @@ export function GrimoirePanel() {
             onClick={() => setSubTab("import")}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
               subTab === "import"
-                ? "bg-emerald-600 text-white shadow-sm"
+                ? "bg-emerald-700 text-white shadow-sm"
                 : "bg-card-elevated text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -229,23 +234,63 @@ export function GrimoirePanel() {
       {subTab === "builder" && (
         <div className="space-y-3">
           {/* Título da Campanha + Botão Nova Região */}
-          <div className="rounded-2xl bg-card border border-border p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 flex-1 min-w-[220px]">
-              <span className="text-xs font-semibold text-muted-foreground shrink-0">Campanha:</span>
-              <input
-                type="text"
-                value={data.campaign.title}
-                onChange={(e) => setCampaignTitle(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-card-elevated border border-border text-xs font-bold focus:outline-none focus:border-emerald-500"
-              />
+          <div className="rounded-2xl bg-card border border-border p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 flex-1 min-w-[220px]">
+                <label htmlFor="grimoire-campaign-title" className="text-xs font-semibold text-muted-foreground shrink-0">
+                  Campanha:
+                </label>
+                <input
+                  id="grimoire-campaign-title"
+                  type="text"
+                  value={data.campaign.title}
+                  onChange={(e) => setCampaignTitle(e.target.value)}
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-card-elevated border border-border text-xs font-bold focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowNewRegion((v) => !v)}
+                className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition cursor-pointer"
+              >
+                + Nova Região no Mapa
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowNewRegion((v) => !v)}
-              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer"
-            >
-              + Nova Região no Mapa
-            </button>
+
+            {/* Trilhas Pré-definidas (1 clique) */}
+            <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-border text-xs">
+              <span className="text-muted-foreground font-semibold">Trilhas prontas (1 clique):</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      "Carregar a trilha pré-definida CONFEF 2026 — Assistente Administrativo (7 paradas · 74 etapas)? Seu XP, Ouro e Tickets serão mantidos.",
+                    )
+                  ) {
+                    loadPresetCampaign("confef2026");
+                  }
+                }}
+                className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 font-semibold transition cursor-pointer"
+              >
+                📚 CONFEF 2026 — Assistente Adm. (Do Zero)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      "Carregar a trilha pré-definida Arquiteto FullCycle (5 paradas)? Seu XP, Ouro e Tickets serão mantidos.",
+                    )
+                  ) {
+                    loadPresetCampaign("fullcycle");
+                  }
+                }}
+                className="px-3 py-1.5 rounded-xl bg-card-elevated hover:border-emerald-500/40 text-foreground border border-border font-semibold transition cursor-pointer"
+              >
+                ⚔️ Arquiteto FullCycle (Dev)
+              </button>
+            </div>
           </div>
 
           {showNewRegion && (
@@ -297,11 +342,13 @@ export function GrimoirePanel() {
             return (
               <div key={region.id} className="rounded-2xl bg-card border border-border overflow-hidden shadow-sm">
                 {/* Barra da Região */}
-                <div
-                  onClick={() => setExpandedRegionId(isOpen ? null : region.id)}
-                  className="p-3.5 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:bg-card-elevated/60 transition"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div className="p-3.5 flex flex-wrap items-center justify-between gap-2 hover:bg-card-elevated/60 transition">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setExpandedRegionId(isOpen ? null : region.id)}
+                    className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+                  >
                     <span className="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-xs font-bold flex items-center justify-center shrink-0">
                       {idx + 1}
                     </span>
@@ -309,15 +356,16 @@ export function GrimoirePanel() {
                       <div className="text-sm font-bold truncate">{region.title}</div>
                       <div className="text-xs text-muted-foreground truncate">{region.topic}</div>
                     </div>
-                  </div>
+                  </button>
 
-                  <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex items-center gap-1.5">
                     <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-card-elevated text-muted-foreground">
                       {prog.completed}/{prog.total}
                     </span>
                     <button
                       type="button"
                       title="Mover para cima"
+                      aria-label={`Mover ${region.title} para cima`}
                       disabled={idx === 0}
                       onClick={() => moveRegion(region.id, -1)}
                       className="px-2 py-1 rounded-lg bg-card-elevated text-xs disabled:opacity-30 cursor-pointer"
@@ -327,6 +375,7 @@ export function GrimoirePanel() {
                     <button
                       type="button"
                       title="Mover para baixo"
+                      aria-label={`Mover ${region.title} para baixo`}
                       disabled={idx === data.campaign.regions.length - 1}
                       onClick={() => moveRegion(region.id, 1)}
                       className="px-2 py-1 rounded-lg bg-card-elevated text-xs disabled:opacity-30 cursor-pointer"
@@ -336,6 +385,7 @@ export function GrimoirePanel() {
                     <button
                       type="button"
                       title="Remover região"
+                      aria-label={`Remover região ${region.title}`}
                       onClick={() => {
                         if (window.confirm(`Remover a região "${region.title}" e suas aulas?`)) {
                           deleteRegion(region.id);
@@ -345,7 +395,14 @@ export function GrimoirePanel() {
                     >
                       ✕
                     </button>
-                    <span className="text-xs text-muted-foreground pl-1">{isOpen ? "▾" : "▸"}</span>
+                    <button
+                      type="button"
+                      aria-label={isOpen ? `Recolher ${region.title}` : `Expandir ${region.title}`}
+                      onClick={() => setExpandedRegionId(isOpen ? null : region.id)}
+                      className="text-xs text-muted-foreground px-1.5 py-1 cursor-pointer"
+                    >
+                      {isOpen ? "▾" : "▸"}
+                    </button>
                   </div>
                 </div>
 
@@ -356,6 +413,7 @@ export function GrimoirePanel() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <input
                         type="text"
+                        aria-label={`Nome da região ${idx + 1}`}
                         value={region.title}
                         onChange={(e) => updateRegion(region.id, { title: e.target.value })}
                         placeholder="Nome da região"
@@ -363,6 +421,7 @@ export function GrimoirePanel() {
                       />
                       <input
                         type="text"
+                        aria-label={`Tópico técnico da região ${idx + 1}`}
                         value={region.topic}
                         onChange={(e) => updateRegion(region.id, { topic: e.target.value })}
                         placeholder="Tópico técnico"
@@ -379,6 +438,7 @@ export function GrimoirePanel() {
                               <PlatformBadge platform={course.platform} />
                               <input
                                 type="text"
+                                aria-label={`Título do curso ${course.title}`}
                                 value={course.title}
                                 onChange={(e) => updateCourse(region.id, course.id, { title: e.target.value })}
                                 className="text-xs font-bold bg-transparent border-b border-transparent focus:border-emerald-500 focus:outline-none min-w-[160px] flex-1"
@@ -414,6 +474,7 @@ export function GrimoirePanel() {
                             <span className="text-[11px] text-muted-foreground shrink-0">🔗 Link do curso:</span>
                             <input
                               type="url"
+                              aria-label={`Link externo do curso ${course.title}`}
                               placeholder="https://www.udemy.com/course/... ou https://web.dio.me/..."
                               value={course.externalUrl ?? ""}
                               onChange={(e) =>
@@ -786,7 +847,7 @@ export function GrimoirePanel() {
               type="button"
               disabled={!jsonInput.trim()}
               onClick={handleRunImport}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-bold transition cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 text-white text-xs font-bold transition cursor-pointer"
             >
               Importar Trilha para o Mapa 2D
             </button>

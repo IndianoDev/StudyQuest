@@ -1,6 +1,19 @@
-// ⚔️ StudyQuest — Dados iniciais (trilha exemplo estilo FullCycle + Taverna balanceada)
+// ⚔️ StudyQuest — Dados iniciais (trilhas pré-definidas FullCycle & CONFEF 2026 + trilha vazia + Taverna)
 import { DEFAULT_REWARDS, uid } from "./game";
-import type { Campaign, CourseQuest, GameData, LessonStep, Platform, ShopItem, StepType } from "./types";
+import { confef2026Campaign } from "./presets/confef2026";
+import type {
+  AvatarVariant,
+  Campaign,
+  CourseQuest,
+  GameData,
+  LessonStep,
+  Platform,
+  ShopItem,
+  StepType,
+} from "./types";
+
+export type StarterMode = "fullcycle" | "confef2026" | "empty";
+export { confef2026Campaign };
 
 export function makeLesson(title: string, stepType: StepType = "LESSON", externalUrl?: string): LessonStep {
   const r = DEFAULT_REWARDS[stepType];
@@ -85,6 +98,16 @@ export function defaultCampaign(): Campaign {
   };
 }
 
+/** Trilha limpa para quem escolhe começar do zero no onboarding */
+export function emptyCampaign(): Campaign {
+  return {
+    id: uid(),
+    title: "Minha Trilha de Estudos",
+    theme2d: "forest_valley",
+    regions: [],
+  };
+}
+
 /** Taverna do Descanso — custos da tabela de balanceamento do plano */
 export function defaultShop(): ShopItem[] {
   return [
@@ -130,7 +153,7 @@ export function defaultShop(): ShopItem[] {
 export function createInitialData(): GameData {
   return {
     version: 1,
-    profile: { name: "Aventureiro", xp: 0, gold: 0 },
+    profile: { name: "Aventureiro", avatar: "male", xp: 0, gold: 0 },
     campaign: defaultCampaign(),
     logs: [],
     shop: defaultShop(),
@@ -141,6 +164,7 @@ export function createInitialData(): GameData {
     settings: {
       freeRoam: false,
       installHintDismissed: false,
+      onboardingDone: false,
       notifications: {
         enabled: false,
         motivationalTime: "19:30",
@@ -150,5 +174,82 @@ export function createInitialData(): GameData {
       },
     },
     updatedAt: new Date(0).toISOString(),
+  };
+}
+
+export function createStarterData(
+  mode: StarterMode,
+  name?: string,
+  avatar: AvatarVariant = "male",
+): GameData {
+  const base = createInitialData();
+  const campaign =
+    mode === "empty"
+      ? emptyCampaign()
+      : mode === "confef2026"
+        ? confef2026Campaign()
+        : defaultCampaign();
+
+  return {
+    ...base,
+    profile: {
+      ...base.profile,
+      name: name?.trim() || "Aventureiro",
+      avatar,
+    },
+    campaign,
+    settings: {
+      ...base.settings,
+      // Na trilha de concurso (CONFEF 2026), Exploração Livre já vem ativa para ciclo de matérias
+      freeRoam: mode === "confef2026",
+      onboardingDone: true,
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/** Migração segura para saves antigos no localStorage ou nuvem sem avatar / onboardingDone */
+export function normalizeGameData(incoming?: Partial<GameData> | null): GameData {
+  const base = createInitialData();
+  if (!incoming || typeof incoming !== "object") return base;
+
+  const logs = Array.isArray(incoming.logs) ? incoming.logs : base.logs;
+  const rawProfile = incoming.profile ?? base.profile;
+  const avatar: AvatarVariant = rawProfile.avatar === "female" ? "female" : "male";
+  const name = typeof rawProfile.name === "string" && rawProfile.name.trim() ? rawProfile.name : base.profile.name;
+
+  const rawSettings = incoming.settings ?? base.settings;
+  const inferredDone =
+    typeof rawSettings.onboardingDone === "boolean"
+      ? rawSettings.onboardingDone
+      : logs.length > 0 || name !== "Aventureiro";
+
+  return {
+    ...base,
+    ...incoming,
+    version: 1,
+    profile: {
+      name,
+      avatar,
+      xp: typeof rawProfile.xp === "number" ? rawProfile.xp : 0,
+      gold: typeof rawProfile.gold === "number" ? rawProfile.gold : 0,
+    },
+    campaign: incoming.campaign ?? base.campaign,
+    logs,
+    shop: Array.isArray(incoming.shop) && incoming.shop.length > 0 ? incoming.shop : base.shop,
+    tickets: Array.isArray(incoming.tickets) ? incoming.tickets : [],
+    streak: incoming.streak ?? base.streak,
+    shieldDates: Array.isArray(incoming.shieldDates) ? incoming.shieldDates : [],
+    weeklyBonusDates: Array.isArray(incoming.weeklyBonusDates) ? incoming.weeklyBonusDates : [],
+    settings: {
+      ...base.settings,
+      ...rawSettings,
+      onboardingDone: inferredDone,
+      notifications: {
+        ...base.settings.notifications,
+        ...(rawSettings.notifications ?? {}),
+      },
+    },
+    updatedAt: typeof incoming.updatedAt === "string" ? incoming.updatedAt : base.updatedAt,
   };
 }

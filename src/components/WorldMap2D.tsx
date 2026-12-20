@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "motion/react";
-import { CheckCircle, LockSimple } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, CheckCircle, Fire, LockSimple, X } from "@phosphor-icons/react";
 import {
   campStage,
   completedLessonIds,
@@ -13,8 +13,9 @@ import {
   streakStatus,
 } from "@/lib/game";
 import { useStudyQuestStore } from "@/lib/store";
-import type { Platform, RegionModule } from "@/lib/types";
+import type { CampfireVisitor, Platform, RegionModule } from "@/lib/types";
 import type { TimeMode } from "./HudHeader";
+import { PixelAtlasIcon } from "./PixelAtlasIcon";
 
 export interface FloatingMapParticle {
   id: string;
@@ -32,6 +33,7 @@ const ASSET_URLS = {
   cabin: "/assets/map/prop-cabin.png",
   campfire: "/assets/map/prop-campfire.png",
   coderAvatar: "/assets/map/prop-coder-avatar.png",
+  coderAvatarFemale: "/assets/map/prop-coder-avatar-female.png",
   lantern: "/assets/map/prop-lantern.png",
   signpostCrate: "/assets/map/prop-signpost-crate.png",
   fenceBush: "/assets/map/prop-fence-bush.png",
@@ -51,11 +53,11 @@ function detectRealTimeOfDay(): "day" | "sunset" | "night" {
 /** Escolhe o emblema pixel-art (0..4) no atlas conforme o tema da região */
 function pickEmblemIndex(region: RegionModule, idx: number): number {
   const text = `${region.title} ${region.topic}`.toLowerCase();
-  if (/docker|container|podman|linux/.test(text)) return 0; // Docker Whale
-  if (/clean|solid|hexagonal|arquitetura/.test(text)) return 1; // Hex Gem
-  if (/kafka|rabbit|evento|mensageria|fila|stream/.test(text)) return 2; // Event Graph
-  if (/ddd|dom[ií]nio|modelagem|t[aá]tica/.test(text)) return 3; // Domain Shield
-  if (/cloud|k8s|kubernetes|devops|ci\/cd|deploy|observabilidade/.test(text)) return 4; // Cloud Helm
+  if (/docker|container|podman|linux|inform[aá]tica|digital/.test(text)) return 0;
+  if (/clean|solid|hexagonal|arquitetura|portugu[eê]s|palavras|gest[aã]o|espec[ií]fic/.test(text)) return 1;
+  if (/kafka|rabbit|evento|mensageria|fila|stream|l[oó]gic|matem[aá]tica/.test(text)) return 2;
+  if (/ddd|dom[ií]nio|modelagem|t[aá]tica|[eé]tica|legisla[cç][aã]o|confef|p[uú]blico/.test(text)) return 3;
+  if (/cloud|k8s|kubernetes|devops|ci\/cd|deploy|observabilidade|discursiva|atualidades/.test(text)) return 4;
   return idx % 5;
 }
 
@@ -71,7 +73,6 @@ function computeTrailWaypoints(
   const bottomPad = isMobile ? 196 : 162;
   const usableH = Math.max(220, height - topPad - bottomPad);
 
-  // No mobile deslocamos levemente os nós para caber a placa Warm Glass ao lado sem cortar
   const centerX = isMobile ? width * 0.44 : width * 0.47;
   const swingX = isMobile ? Math.min(58, width * 0.14) : Math.min(115, width * 0.11);
 
@@ -80,7 +81,6 @@ function computeTrailWaypoints(
     const y = Math.round(topPad + usableH * t);
     const wave = Math.sin(idx * 1.45 - 0.35);
     const x = Math.round(centerX + wave * swingX);
-    // Escolhe o lado com mais espaço livre na tela para a placa flutuante
     const labelSide: "right" | "left" = isMobile
       ? x > width * 0.52
         ? "left"
@@ -115,6 +115,15 @@ interface WorldSpriteInstance {
   shadowRx?: number;
   shadowRy?: number;
   flipX?: boolean;
+  bobPhase?: number;
+}
+
+interface PositionedVisitor {
+  visitor: CampfireVisitor;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 const PLATFORM_PILL_STYLE: Record<Platform, { label: string; bg: string }> = {
@@ -125,12 +134,32 @@ const PLATFORM_PILL_STYLE: Record<Platform, { label: string; bg: string }> = {
   OUTRO: { label: "Quest", bg: "bg-emerald-700/90 border-emerald-400/50 text-emerald-50" },
 };
 
+const DESKTOP_VISITOR_SLOTS = [
+  { dx: -56, dy: 8, flipX: false },
+  { dx: -38, dy: 52, flipX: false },
+  { dx: 34, dy: 56, flipX: true },
+  { dx: -92, dy: 44, flipX: false },
+  { dx: -6, dy: 82, flipX: false },
+];
+
+const MOBILE_VISITOR_SLOTS = [
+  { dx: -38, dy: 12, flipX: false },
+  { dx: -24, dy: 52, flipX: false },
+  { dx: 28, dy: 54, flipX: true },
+  { dx: -40, dy: 84, flipX: false },
+  { dx: 12, dy: 88, flipX: true },
+];
+
 export function WorldMap2D({
   particles,
   timeMode,
+  visitors = [],
+  onReactVisitor,
 }: {
   particles: FloatingMapParticle[];
   timeMode: TimeMode;
+  visitors?: CampfireVisitor[];
+  onReactVisitor?: (visitor: CampfireVisitor) => void;
 }) {
   const data = useStudyQuestStore((s) => s.data);
   const selectedRegionId = useStudyQuestStore((s) => s.selectedRegionId);
@@ -147,6 +176,7 @@ export function WorldMap2D({
 
   const [assetsReady, setAssetsReady] = useState(0);
   const [viewportSize, setViewportSize] = useState({ w: 1120, h: 720 });
+  const [selectedVisitorId, setSelectedVisitorId] = useState<string | null>(null);
 
   const regions = data.campaign.regions;
   const doneSet = useMemo(() => completedLessonIds(data.logs), [data.logs]);
@@ -157,9 +187,9 @@ export function WorldMap2D({
   const stage = campStage(lvl.level);
   const streak = streakStatus(data);
   const resolvedScene = timeMode === "auto" ? detectRealTimeOfDay() : timeMode;
+  const userAvatar = data.profile.avatar === "female" ? "female" : "male";
 
   const isMobile = viewportSize.w < 680;
-  // Altura mínima ocupa todo o viewport; cresce suavemente se houver muitas regiões
   const worldHeight = Math.max(viewportSize.h, (isMobile ? 310 : 260) + regions.length * (isMobile ? 124 : 112));
   const worldWidth = viewportSize.w;
 
@@ -168,7 +198,7 @@ export function WorldMap2D({
     [regions.length, worldWidth, worldHeight, isMobile],
   );
 
-  // Carrega todos os tilesets e sprites PNG reais
+  // Carrega todos os tilesets e sprites PNG reais (incluindo avatar feminino)
   useEffect(() => {
     let cancelled = false;
     const entries = Object.entries(ASSET_URLS) as Array<[AssetKey, string]>;
@@ -180,7 +210,7 @@ export function WorldMap2D({
       img.onload = () => {
         if (cancelled) return;
         assetsRef.current[key] = img;
-        patternsRef.current = {}; // recria patterns com novo tile carregado
+        patternsRef.current = {};
         setAssetsReady((n) => n + 1);
       };
     });
@@ -208,19 +238,19 @@ export function WorldMap2D({
     return () => ro.disconnect();
   }, []);
 
-  // Monta a decoração rica da floresta outonal + acampamento base evitando colisão com a estrada
+  // Monta a decoração rica da floresta outonal + acampamento base + visitantes da Fogueira Comunitária
   const sceneLayout = useMemo(() => {
     const w = worldWidth;
     const h = worldHeight;
     const firstNode = waypoints[0] ?? { x: w * 0.5, y: 180 };
 
-    // Posição do Acampamento Base (à esquerda da curva superior da estrada, fiel à referência)
     const campX = isMobile ? Math.max(76, firstNode.x - 108) : Math.max(205, firstNode.x - 215);
     const campY = isMobile ? Math.max(198, firstNode.y + 44) : Math.max(245, firstNode.y + 52);
 
     const props: WorldSpriteInstance[] = [];
     const lanterns: Array<{ x: number; y: number }> = [];
     const coins: Array<{ x: number; y: number }> = [];
+    const positionedVisitors: PositionedVisitor[] = [];
 
     // 1. Barraca (Lv 1-2) ou Cabana de Troncos (Lv 3+)
     if (stage === "tent") {
@@ -245,7 +275,7 @@ export function WorldMap2D({
       });
     }
 
-    // 2. Fogueira em anel de pedras + Avatar Dev de capuz sentado no tronco com notebook
+    // 2. Fogueira em anel de pedras + Personagem principal sentado no tronco com notebook
     const fireX = campX + (isMobile ? 16 : 24);
     const fireY = campY + (isMobile ? 26 : 30);
     props.push({
@@ -258,15 +288,45 @@ export function WorldMap2D({
       shadowRy: 9,
     });
 
+    const mainH = isMobile ? 64 : 80;
+    const mainAspect = userAvatar === "female" ? 168 / 230 : 200 / 230;
+    const mainW = Math.round(mainH * mainAspect);
     props.push({
-      key: "coderAvatar",
+      key: userAvatar === "female" ? "coderAvatarFemale" : "coderAvatar",
       x: fireX + (isMobile ? 42 : 56),
       y: fireY + 4,
-      w: isMobile ? 56 : 72,
-      h: isMobile ? 62 : 79,
-      shadowRx: 24,
+      w: mainW,
+      h: mainH,
+      shadowRx: isMobile ? 20 : 25,
       shadowRy: 10,
-      flipX: true, // virado para a fogueira com o notebook iluminado!
+      flipX: true, // virado para a fogueira com o notebook iluminado
+      bobPhase: 0,
+    });
+
+    // 2b. Visitantes da Fogueira Comunitária (até 5 usuários reais que estudaram hoje)
+    const slots = isMobile ? MOBILE_VISITOR_SLOTS : DESKTOP_VISITOR_SLOTS;
+    visitors.slice(0, 5).forEach((visitor, idx) => {
+      const slot = slots[idx];
+      if (!slot) return;
+      const vh = isMobile ? 52 : 66;
+      const vAspect = visitor.avatar === "female" ? 168 / 230 : 200 / 230;
+      const vw = Math.round(vh * vAspect);
+      const vx = Math.max(36, Math.min(w - 36, fireX + slot.dx));
+      const vy = fireY + slot.dy;
+
+      props.push({
+        key: visitor.avatar === "female" ? "coderAvatarFemale" : "coderAvatar",
+        x: vx,
+        y: vy,
+        w: vw,
+        h: vh,
+        shadowRx: isMobile ? 17 : 21,
+        shadowRy: 8,
+        flipX: slot.flipX,
+        bobPhase: (idx + 1) * 1.4,
+      });
+
+      positionedVisitors.push({ visitor, x: vx, y: vy, w: vw, h: vh });
     });
 
     // Placa + caixote perto do acampamento
@@ -313,9 +373,9 @@ export function WorldMap2D({
     const fenceSpots = isMobile
       ? [{ x: w - 62, y: Math.min(h - 160, firstNode.y + 135) }]
       : [
-          { x: Math.max(120, campX - 95), y: campY + 86 },
+          { x: Math.max(120, campX - 115), y: campY + 122 },
           { x: Math.min(w - 165, firstNode.x + 250), y: firstNode.y + 92 },
-          { x: Math.max(145, campX - 40), y: Math.min(h - 140, campY + 255) },
+          { x: Math.max(145, campX - 40), y: Math.min(h - 140, campY + 265) },
         ];
     fenceSpots.forEach((fs) => {
       props.push({
@@ -330,10 +390,10 @@ export function WorldMap2D({
     });
 
     // 5. Cinturão denso de Pinheiros & Árvores Outonais nas margens esquerda e direita do vale
+    const campClearRadius = visitors.length > 0 ? (isMobile ? 128 : 185) : isMobile ? 102 : 155;
     const nearRoadOrCamp = (px: number, py: number) => {
-      if (Math.hypot(px - campX, py - campY) < (isMobile ? 102 : 155)) return true;
+      if (Math.hypot(px - campX, py - (campY + 22)) < campClearRadius) return true;
       for (const wp of waypoints) {
-        // Evita cobrir tanto o medalhão quanto a placa Warm Glass ao lado dele
         const plaqueOffset = wp.labelSide === "right" ? 115 : -115;
         if (Math.hypot(px - wp.x, py - wp.y) < (isMobile ? 86 : 112)) return true;
         if (Math.hypot(px - (wp.x + plaqueOffset), py - wp.y) < (isMobile ? 82 : 118)) return true;
@@ -349,7 +409,6 @@ export function WorldMap2D({
     };
 
     for (let y = 78; y < h + 45; y += rowStep) {
-      // Margem florestal esquerda (2 camadas de profundidade no desktop)
       const leftCols = isMobile ? [26] : [38, 122, 204];
       leftCols.forEach((baseX, colIdx) => {
         const px = baseX + Math.round((rand() - 0.5) * 38);
@@ -369,7 +428,6 @@ export function WorldMap2D({
         }
       });
 
-      // Margem florestal direita
       const rightCols = isMobile ? [w - 26] : [w - 38, w - 124, w - 210];
       rightCols.forEach((baseX, colIdx) => {
         const px = baseX + Math.round((rand() - 0.5) * 38);
@@ -390,11 +448,11 @@ export function WorldMap2D({
       });
     }
 
-    // Painter's algorithm Y-sort: objetos mais ao norte são desenhados antes dos objetos ao sul
+    // Painter's algorithm Y-sort
     props.sort((a, b) => a.y - b.y);
 
-    return { props, lanterns, coins, fireX, fireY, campX, campY };
-  }, [worldWidth, worldHeight, waypoints, isMobile, stage]);
+    return { props, lanterns, coins, fireX, fireY, campX, campY, positionedVisitors };
+  }, [worldWidth, worldHeight, waypoints, isMobile, stage, userAvatar, visitors]);
 
   const latestRef = useRef({
     regions,
@@ -477,7 +535,7 @@ export function WorldMap2D({
       }
       ctx.imageSmoothingEnabled = false;
 
-      // 1. TILESET DE CHÃO: Grama musgo principal + manchas orgânicas de grama outonal
+      // 1. TILESET DE CHÃO
       const meadowPat = getTilePattern(ctx, "meadow", assets.grassMeadow, 160);
       if (meadowPat) {
         ctx.fillStyle = meadowPat;
@@ -492,9 +550,8 @@ export function WorldMap2D({
         ctx.save();
         ctx.globalAlpha = 0.72;
         ctx.fillStyle = autumnPat;
-        // Manchas outonais orgânicas nas laterais e clareira do acampamento
         ctx.beginPath();
-        ctx.ellipse(snap.sceneLayout.campX, snap.sceneLayout.campY + 12, 165, 105, 0, 0, Math.PI * 2);
+        ctx.ellipse(snap.sceneLayout.campX, snap.sceneLayout.campY + 20, 175, 118, 0, 0, Math.PI * 2);
         ctx.ellipse(w * 0.14, h * 0.72, 180, 140, 0.2, 0, Math.PI * 2);
         ctx.ellipse(w * 0.86, h * 0.36, 190, 145, -0.2, 0, Math.PI * 2);
         ctx.ellipse(w * 0.82, h * 0.82, 175, 130, 0.1, 0, Math.PI * 2);
@@ -502,7 +559,7 @@ export function WorldMap2D({
         ctx.restore();
       }
 
-      // 2. FALÉSIAS / BARRANCOS DE ROCHA NAS EXTREMIDADES DO VALE (tile-cliff.png)
+      // 2. FALÉSIAS / BARRANCOS DE ROCHA NAS EXTREMIDADES DO VALE
       if (assets.cliff && !snap.isMobile) {
         ctx.save();
         ctx.globalAlpha = 0.82;
@@ -517,33 +574,29 @@ export function WorldMap2D({
         ctx.restore();
       }
 
-      // 3. ESTRADA SINUOSA DE PEDRAS REAIS (tile-cobblestone.png aplicado na S-curve)
+      // 3. ESTRADA SINUOSA DE PEDRAS REAIS
       if (snap.waypoints.length > 0) {
         const roadWidth = snap.isMobile ? 44 : 58;
         ctx.save();
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
-        // Sombra externa de grama/terra úmida
         ctx.strokeStyle = "rgba(32, 26, 16, 0.58)";
         ctx.lineWidth = roadWidth + 14;
         traceSmoothRoad(ctx, snap.waypoints, h);
         ctx.stroke();
 
-        // Borda de terra quente
         ctx.strokeStyle = "#6e5539";
         ctx.lineWidth = roadWidth + 7;
         traceSmoothRoad(ctx, snap.waypoints, h);
         ctx.stroke();
 
-        // Pavimento real de pedras pixel-art!
         const cobblePat = getTilePattern(ctx, "cobble", assets.cobblestone, 128);
         ctx.strokeStyle = cobblePat ?? "#968c7e";
         ctx.lineWidth = roadWidth;
         traceSmoothRoad(ctx, snap.waypoints, h);
         ctx.stroke();
 
-        // Luz suave no centro da estrada
         ctx.strokeStyle = "rgba(255, 240, 205, 0.12)";
         ctx.lineWidth = roadWidth * 0.52;
         traceSmoothRoad(ctx, snap.waypoints, h);
@@ -556,7 +609,6 @@ export function WorldMap2D({
         const coinFrame = Math.floor(tick / 9) % 4;
         snap.sceneLayout.coins.forEach((coin, idx) => {
           const bob = Math.sin(tick * 0.08 + idx * 1.7) * 2.5;
-          // Sombra da moeda
           ctx.fillStyle = "rgba(15, 12, 8, 0.35)";
           ctx.beginPath();
           ctx.ellipse(coin.x, coin.y + 11, 8, 3.5, 0, 0, Math.PI * 2);
@@ -576,12 +628,11 @@ export function WorldMap2D({
         });
       }
 
-      // 5. PROPS Y-SORTED (Pinheiros, Árvores Outonais, Barraca/Cabana, Fogueira, Avatar Dev, Lampiões, Cercas)
+      // 5. PROPS Y-SORTED (incluindo personagem principal + visitantes da fogueira)
       for (const prop of snap.sceneLayout.props) {
         const img = assets[prop.key];
         if (!img) continue;
 
-        // Sombra elíptica orgânica no chão
         if (prop.shadowRx && prop.shadowRy) {
           ctx.fillStyle = "rgba(14, 11, 7, 0.36)";
           ctx.beginPath();
@@ -589,11 +640,10 @@ export function WorldMap2D({
           ctx.fill();
         }
 
-        // Micro-animação sutil de respiração/digitação para o dev e tremular da fogueira
         let dy = 0;
         let scaleY = 1;
-        if (prop.key === "coderAvatar") {
-          dy = Math.sin(tick * 0.07) * 1.1;
+        if (prop.key === "coderAvatar" || prop.key === "coderAvatarFemale") {
+          dy = Math.sin(tick * 0.07 + (prop.bobPhase ?? 0)) * 1.1;
         } else if (prop.key === "campfire") {
           scaleY = 1 + Math.sin(tick * 0.22) * 0.035;
         }
@@ -613,7 +663,6 @@ export function WorldMap2D({
           ctx.drawImage(img, drawX, drawY, drawW, drawH);
         }
 
-        // Fumaça aconchegante saindo da chaminé quando a Cabana está desbloqueada
         if (prop.key === "cabin") {
           const chimX = drawX + drawW * 0.24;
           const chimY = drawY + drawH * 0.08;
@@ -642,7 +691,6 @@ export function WorldMap2D({
         const medSize = snap.isMobile ? 54 : 64;
         const half = medSize / 2;
 
-        // Halo mágico dourado (ativo/selecionado) ou esmeralda (concluído)
         if (isSelected || isActiveStop || completed) {
           const pulse = 1 + Math.sin(tick * 0.1) * 0.08;
           const grad = ctx.createRadialGradient(wp.x, wp.y, half * 0.45, wp.x, wp.y, half * 1.65 * pulse);
@@ -660,7 +708,6 @@ export function WorldMap2D({
           ctx.fill();
         }
 
-        // Sombra do medalhão na pedra
         ctx.fillStyle = "rgba(10, 8, 5, 0.48)";
         ctx.beginPath();
         ctx.ellipse(wp.x, wp.y + half * 0.72, half * 0.88, half * 0.34, 0, 0, Math.PI * 2);
@@ -680,7 +727,7 @@ export function WorldMap2D({
             medSize,
           );
 
-          const emblemIdx = unlocked ? pickEmblemIndex(region, idx) : 5; // 5 = cadeado pixelado
+          const emblemIdx = unlocked ? pickEmblemIndex(region, idx) : 5;
           const embSize = Math.round(medSize * 0.52);
           ctx.drawImage(
             assets.emblems,
@@ -696,7 +743,7 @@ export function WorldMap2D({
         }
       });
 
-      // 7. ILUMINAÇÃO AMBIENTE (Ciclo Dia / Pôr do Sol / Noite + Fogueira + Lampiões + Vaga-lumes)
+      // 7. ILUMINAÇÃO AMBIENTE
       const scene = snap.resolvedScene;
       if (scene === "sunset") {
         ctx.fillStyle = "rgba(217, 119, 6, 0.16)";
@@ -706,12 +753,11 @@ export function WorldMap2D({
         ctx.fillRect(0, 0, w, h);
       }
 
-      // Halos quentes aditivos da fogueira e dos postes de lampião
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
 
       const flicker = Math.sin(tick * 0.19) * 5;
-      const fireR = (scene === "night" ? 135 : 95) + flicker;
+      const fireR = (scene === "night" ? 145 : 102) + flicker;
       const fireGrad = ctx.createRadialGradient(
         snap.sceneLayout.fireX,
         snap.sceneLayout.fireY - 14,
@@ -721,7 +767,6 @@ export function WorldMap2D({
         fireR,
       );
       if (snap.streak.protectedToday) {
-        // Escudo Mágico do Dia Livre na Fogueira
         fireGrad.addColorStop(0, "rgba(110, 231, 183, 0.45)");
         fireGrad.addColorStop(0.5, "rgba(16, 185, 129, 0.18)");
         fireGrad.addColorStop(1, "rgba(16, 185, 129, 0)");
@@ -735,7 +780,6 @@ export function WorldMap2D({
       ctx.arc(snap.sceneLayout.fireX, snap.sceneLayout.fireY - 14, fireR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Brilho da tela do notebook do dev no acampamento
       const laptopX = snap.sceneLayout.fireX + (snap.isMobile ? 32 : 44);
       const laptopY = snap.sceneLayout.fireY - 14;
       const lapGrad = ctx.createRadialGradient(laptopX, laptopY, 2, laptopX, laptopY, 28);
@@ -746,7 +790,6 @@ export function WorldMap2D({
       ctx.arc(laptopX, laptopY, 28, 0, Math.PI * 2);
       ctx.fill();
 
-      // Halos de luz âmbar dos postes de lampião
       const lanternStrength = scene === "night" ? 0.42 : scene === "sunset" ? 0.28 : 0.14;
       const lanternRadius = scene === "night" ? 96 : 68;
       for (const lt of snap.sceneLayout.lanterns) {
@@ -760,7 +803,6 @@ export function WorldMap2D({
         ctx.fill();
       }
 
-      // Fagulhas subindo da fogueira & Vaga-lumes no vale
       for (let e = 0; e < 5; e++) {
         const life = ((tick * 0.8 + e * 17) % 55) / 55;
         const ex = snap.sceneLayout.fireX + Math.sin(tick * 0.08 + e * 2) * 8;
@@ -784,7 +826,7 @@ export function WorldMap2D({
       }
       ctx.restore();
 
-      // 8. VINHETA QUENTE NAS BORDAS ENQUADRANDO O PALCO (como na arte conceitual)
+      // 8. VINHETA QUENTE NAS BORDAS
       const vig = ctx.createRadialGradient(
         w * 0.5,
         h * 0.5,
@@ -805,18 +847,179 @@ export function WorldMap2D({
     return () => cancelAnimationFrame(rafId);
   }, [assetsReady]);
 
+  const activeVisitor = useMemo(
+    () => sceneLayout.positionedVisitors.find((pv) => pv.visitor.userId === selectedVisitorId) ?? null,
+    [sceneLayout.positionedVisitors, selectedVisitorId],
+  );
+
+  useEffect(() => {
+    if (!selectedVisitorId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedVisitorId(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedVisitorId]);
+
+  const mapAccessibleDescription = `Mapa 2D interativo da trilha ${data.campaign.title} com ${regions.length} paradas, nível ${lvl.level}, fogueira de ${streak.count} ${
+    streak.count === 1 ? "dia" : "dias"
+  }${streak.protectedToday ? " protegida por Escudo" : ""} e ${visitors.length} visitante(s) na fogueira hoje. Use Tab para navegar pelas paradas e visitantes.`;
+
   return (
     <div
       ref={stageRef}
       className="relative w-full h-full min-h-[100dvh] overflow-y-auto overflow-x-hidden select-none"
     >
+      {/* Alternativa textual equivalente ao Canvas 2D para leitores de tela (WCAG 1.1.1) */}
+      <div data-a11y="map-summary" className="sr-only">
+        <h1>{data.campaign.title}</h1>
+        <p>{mapAccessibleDescription}</p>
+        <ul>
+          {regions.map((r, i) => {
+            const p = regionProgress(r, doneSet);
+            return (
+              <li key={r.id}>
+                Parada {i + 1}: {r.title} ({r.topic}) — {p.completed} de {p.total} etapas concluídas.
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
       <div className="relative w-full" style={{ height: `${worldHeight}px` }}>
         <canvas
           ref={canvasRef}
           width={worldWidth}
           height={worldHeight}
+          role="img"
+          aria-label={mapAccessibleDescription}
           className="block w-full h-full pixel-canvas"
         />
+
+        {/* Camada Interativa: Visitantes da Fogueira Comunitária */}
+        <div className="absolute inset-0 pointer-events-none">
+          {sceneLayout.positionedVisitors.map((pv) => {
+            const isPicked = selectedVisitorId === pv.visitor.userId;
+            const firstName = pv.visitor.displayName.split(" ")[0];
+            return (
+              <div
+                key={pv.visitor.userId}
+                style={{ left: `${pv.x}px`, top: `${pv.y - pv.h / 2}px` }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-auto"
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedVisitorId((curr) => (curr === pv.visitor.userId ? null : pv.visitor.userId))
+                  }
+                  aria-label={`Ver aventureiro ${pv.visitor.displayName}, nível ${pv.visitor.level}, fogueira de ${pv.visitor.streakCount} dias`}
+                  aria-expanded={isPicked}
+                  style={{ width: `${Math.max(46, pv.w)}px`, height: `${Math.max(48, pv.h)}px` }}
+                  className={`rounded-2xl transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer flex items-end justify-center ${
+                    isPicked ? "ring-2 ring-amber-300/75 bg-amber-300/10" : "hover:bg-amber-200/10"
+                  }`}
+                >
+                  <span className="translate-y-2.5 px-2 py-0.5 rounded-full warm-glass-chip text-[10px] font-bold text-amber-100 whitespace-nowrap leading-none">
+                    {firstName}
+                    {pv.visitor.reactionCount > 0 ? ` · ${pv.visitor.reactionCount}` : ""}
+                  </span>
+                </button>
+              </div>
+            );
+          })}
+
+          {/* Card Flutuante Warm Glass do Visitante Selecionado */}
+          <AnimatePresence>
+            {activeVisitor && (
+              <motion.div
+                key={activeVisitor.visitor.userId}
+                initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 6, scale: 0.95 }}
+                transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  left: `${Math.max(122, Math.min(worldWidth - 122, activeVisitor.x))}px`,
+                  top: `${Math.max(132, activeVisitor.y - activeVisitor.h - 14)}px`,
+                }}
+                className="absolute -translate-x-1/2 -translate-y-full z-20 w-[236px] warm-glass border-[var(--glass-border-strong)] p-3 space-y-2.5 pointer-events-auto"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-10 h-10 rounded-xl warm-glass-elevated flex items-center justify-center shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={
+                          activeVisitor.visitor.avatar === "female"
+                            ? "/assets/map/prop-coder-avatar-female.png"
+                            : "/assets/map/prop-coder-avatar.png"
+                        }
+                        alt=""
+                        className="w-8 h-8 object-contain pixel-canvas"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-extrabold text-[var(--text-primary)] truncate">
+                        {activeVisitor.visitor.displayName}
+                      </div>
+                      <div className="text-[11px] font-tabular text-amber-300 font-semibold">
+                        Nível {activeVisitor.visitor.level}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVisitorId(null)}
+                    aria-label="Fechar card do amigo"
+                    className="w-7 h-7 rounded-lg warm-glass-elevated flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+                  >
+                    <X size={13} weight="bold" />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-black/25 border border-[var(--glass-border)] text-[11px]">
+                  <span className="flex items-center gap-1.5 font-semibold text-orange-200">
+                    <PixelAtlasIcon kind="flame" size={14} />
+                    <span className="font-tabular">
+                      {activeVisitor.visitor.streakCount}{" "}
+                      {activeVisitor.visitor.streakCount === 1 ? "dia" : "dias"}
+                    </span>
+                  </span>
+                  <span className="text-emerald-300 font-semibold">Estudou hoje</span>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={activeVisitor.visitor.reactedByMe}
+                  onClick={() => onReactVisitor?.(activeVisitor.visitor)}
+                  className={`w-full min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    activeVisitor.visitor.reactedByMe
+                      ? "bg-emerald-950/65 border border-emerald-400/40 text-emerald-300 cursor-default"
+                      : "bg-gradient-to-b from-orange-500 to-amber-600 hover:brightness-105 text-white border border-amber-300/50 shadow-md active:scale-[0.98]"
+                  }`}
+                >
+                  {activeVisitor.visitor.reactedByMe ? (
+                    <>
+                      <Check size={14} weight="bold" />
+                      <span>Incentivado hoje</span>
+                    </>
+                  ) : (
+                    <>
+                      <Fire size={15} weight="fill" />
+                      <span>Incentivar Fogueira</span>
+                    </>
+                  )}
+                  {activeVisitor.visitor.reactionCount > 0 && (
+                    <span className="ml-1 px-1.5 py-0.2 rounded-full bg-black/25 font-tabular text-[10px]">
+                      {activeVisitor.visitor.reactionCount}
+                    </span>
+                  )}
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* Camada Interativa: Botões dos Medalhões + Placas Warm Glassmorphism c/ Badges Udemy & DIO */}
         <div className="absolute inset-0 pointer-events-none">
@@ -836,20 +1039,24 @@ export function WorldMap2D({
                 style={{ left: `${wp.x}px`, top: `${wp.y}px` }}
                 className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-auto"
               >
-                {/* Área clicável exata sobre o medalhão 2D (>=44x44pt iOS) */}
                 <button
                   type="button"
-                  onClick={() => selectRegion(region.id)}
+                  onClick={() => {
+                    setSelectedVisitorId(null);
+                    selectRegion(region.id);
+                  }}
                   aria-label={`Selecionar região ${region.title}: ${region.topic} (${prog.completed} de ${prog.total} concluídas)`}
                   aria-pressed={isSelected}
                   style={{ width: `${medHit}px`, height: `${medHit}px` }}
                   className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
                 />
 
-                {/* Placa Flutuante Warm Glassmorphism ao lado do Medalhão */}
                 <motion.button
                   type="button"
-                  onClick={() => selectRegion(region.id)}
+                  onClick={() => {
+                    setSelectedVisitorId(null);
+                    selectRegion(region.id);
+                  }}
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 380, damping: 26 }}
@@ -905,7 +1112,7 @@ export function WorldMap2D({
           })}
         </div>
 
-        {/* Partículas flutuantes (+XP / +Ouro) */}
+        {/* Partículas flutuantes (+XP / +Ouro / Reações) */}
         <div className="fixed inset-0 pointer-events-none z-30 overflow-hidden">
           {particles.map((p) => (
             <div

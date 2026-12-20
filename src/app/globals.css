@@ -8,21 +8,32 @@
   --card-elevated: #27201a;
   --border: #3a2f25;
   --muted: #261f19;
-  --muted-foreground: #b8a793;
+  --muted-foreground: #c4b5a3;
   --accent-emerald: #22c55e;
   --accent-amber: #f59e0b;
 
   /* DESIGN.md — Warm Glassmorphism & Cozy Hearth Tokens */
   --bg-abyss: #12100e;
-  --glass-warm-bg: rgba(34, 27, 21, 0.76);
-  --glass-warm-elevated: rgba(50, 39, 30, 0.84);
-  --glass-warm-chip: rgba(24, 19, 14, 0.74);
-  --glass-border: rgba(255, 224, 178, 0.19);
-  --glass-border-strong: rgba(251, 191, 36, 0.46);
+  --glass-warm-bg: rgba(30, 23, 18, 0.82);
+  --glass-warm-elevated: rgba(46, 36, 27, 0.88);
+  --glass-warm-chip: rgba(22, 17, 13, 0.82);
+  --glass-border: rgba(255, 224, 178, 0.22);
+  --glass-border-strong: rgba(251, 191, 36, 0.5);
   --glass-shadow: 0 14px 34px -8px rgba(8, 6, 4, 0.62), inset 0 1px 0 rgba(255, 243, 214, 0.14);
   --text-primary: #fbf6ee;
-  --text-secondary: #d5c7b4;
-  --text-muted: #a3927d;
+  --text-secondary: #dfd2c0;
+  --text-muted: #b8a895;
+
+  /* Semantic pills (WCAG AA >= 4.5:1) */
+  --pill-streak-bg: rgba(124, 45, 18, 0.68);
+  --pill-streak-border: rgba(251, 146, 60, 0.45);
+  --pill-streak-fg: #ffedd5;
+  --pill-shield-bg: rgba(6, 78, 59, 0.72);
+  --pill-shield-border: rgba(52, 211, 153, 0.45);
+  --pill-shield-fg: #d1fae5;
+  --pill-active-bg: rgba(245, 158, 11, 0.22);
+  --pill-active-border: rgba(252, 211, 77, 0.45);
+  --pill-active-fg: #fef3c7;
 }
 
 html.light {
@@ -30,22 +41,69 @@ html.light {
   --foreground: #231b14;
   --card: #fbf6ec;
   --card-elevated: #efe5d4;
-  --border: #d9cbb4;
+  --border: #cfc0a8;
   --muted: #e8dcc8;
-  --muted-foreground: #665544;
-  --accent-emerald: #16a34a;
-  --accent-amber: #d97706;
+  --muted-foreground: #544435;
+  --accent-emerald: #15803d;
+  --accent-amber: #92400e;
 
   --bg-abyss: #e7dcc8;
-  --glass-warm-bg: rgba(252, 246, 235, 0.84);
-  --glass-warm-elevated: rgba(242, 232, 214, 0.92);
-  --glass-warm-chip: rgba(252, 246, 235, 0.88);
-  --glass-border: rgba(120, 83, 42, 0.22);
-  --glass-border-strong: rgba(217, 119, 6, 0.48);
-  --glass-shadow: 0 12px 28px -8px rgba(45, 32, 18, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  --text-primary: #231b14;
-  --text-secondary: #574738;
-  --text-muted: #786653;
+  --glass-warm-bg: rgba(253, 248, 239, 0.92);
+  --glass-warm-elevated: rgba(242, 232, 214, 0.95);
+  --glass-warm-chip: rgba(253, 248, 239, 0.94);
+  --glass-border: rgba(120, 83, 42, 0.28);
+  --glass-border-strong: rgba(180, 83, 9, 0.55);
+  --glass-shadow: 0 12px 28px -8px rgba(45, 32, 18, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --text-primary: #1f1710;
+  --text-secondary: #4a3b2d;
+  --text-muted: #5c4b3b;
+
+  --pill-streak-bg: #ffedd5;
+  --pill-streak-border: rgba(194, 65, 12, 0.45);
+  --pill-streak-fg: #7c2d12;
+  --pill-shield-bg: #d1fae5;
+  --pill-shield-border: rgba(4, 120, 87, 0.45);
+  --pill-shield-fg: #065f46;
+  --pill-active-bg: #fef3c7;
+  --pill-active-border: rgba(180, 83, 9, 0.5);
+  --pill-active-fg: #78350f;
+}
+
+/* Garantir contraste WCAG AA (>=4.5:1) para textos de destaque no modo Claro Pergaminho */
+html.light .text-amber-200,
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #92400e !important;
+}
+
+html.light .text-emerald-200,
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #065f46 !important;
+}
+
+html.light .text-rose-300,
+html.light .text-rose-400 {
+  color: #9f1239 !important;
+}
+
+html.light .text-orange-200,
+html.light .text-orange-300,
+html.light .text-orange-400 {
+  color: #9a3412 !important;
+}
+
+html.light .text-purple-300 {
+  color: #6b21a8 !important;
+}
+
+html.light .text-sky-300,
+html.light .text-sky-400 {
+  color: #075985 !important;
+}
+
+html.light .text-teal-400 {
+  color: #115e59 !important;
 }
 
 @theme inline {
@@ -65,6 +123,16 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* WCAG 2.4.7 Focus Visible — indicador nítido de teclado em ambos os temas */
+:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+html.light :focus-visible {
+  outline-color: #b45309;
 }
 
 .font-tabular {
@@ -104,25 +172,43 @@ body {
   box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 243, 214, 0.12);
 }
 
+.pill-streak {
+  background: var(--pill-streak-bg);
+  border: 1px solid var(--pill-streak-border);
+  color: var(--pill-streak-fg);
+}
+
+.pill-shield {
+  background: var(--pill-shield-bg);
+  border: 1px solid var(--pill-shield-border);
+  color: var(--pill-shield-fg);
+}
+
+.pill-nav-active {
+  background: var(--pill-active-bg);
+  border: 1px solid var(--pill-active-border);
+  color: var(--pill-active-fg);
+}
+
 /* Arcane Dawn XP Gradient Bar (matches reference mockup) */
 .xp-bar-arcane {
   background: linear-gradient(90deg, #7c3aed 0%, #c026d3 36%, #f59e0b 76%, #fde047 100%);
   box-shadow: 0 0 14px rgba(245, 158, 11, 0.42);
 }
 
-/* Tactile Emerald CTA Button */
+/* Tactile Emerald CTA Button (WCAG AA >= 5.1:1 com #ffffff) */
 .btn-quest-emerald {
-  background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
-  border: 1px solid rgba(134, 239, 172, 0.48);
+  background: linear-gradient(180deg, #15803d 0%, #166534 100%);
+  border: 1px solid rgba(134, 239, 172, 0.52);
   box-shadow:
-    0 6px 18px -4px rgba(22, 163, 74, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    0 6px 18px -4px rgba(21, 128, 61, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
   color: #ffffff;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.28);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.32);
 }
 
 .btn-quest-emerald:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.08);
 }
 
 .btn-quest-emerald:active {

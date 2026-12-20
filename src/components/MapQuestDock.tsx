@@ -164,7 +164,7 @@ export function MapQuestDock({
                 </div>
                 <textarea
                   rows={2}
-                  autoFocus
+                  aria-label="Resumo de aprendizado em 1 ou 2 linhas"
                   value={summaryDraft}
                   onChange={(e) => setSummaryDraft(e.target.value)}
                   placeholder="Em 1 ou 2 linhas: qual foi a ideia principal desta aula?"
@@ -198,24 +198,30 @@ export function MapQuestDock({
                     return (
                       <div
                         key={lesson.id}
-                        onClick={() => {
-                          if (!done && unlocked) setOverrideLessonId(lesson.id);
-                        }}
                         className={`p-2.5 rounded-xl border flex items-center justify-between gap-2.5 transition ${
                           isCurrent
                             ? "warm-glass-elevated border-amber-300/45"
                             : "bg-black/20 border-[var(--glass-border)] hover:bg-black/30"
-                        } ${!done && unlocked ? "cursor-pointer" : ""}`}
+                        }`}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <button
+                          type="button"
+                          disabled={done || !unlocked}
+                          onClick={() => {
+                            if (!done && unlocked) setOverrideLessonId(lesson.id);
+                          }}
+                          className={`flex items-center gap-2.5 min-w-0 flex-1 text-left ${
+                            !done && unlocked ? "cursor-pointer" : "cursor-default"
+                          }`}
+                        >
                           {done ? (
-                            <CheckCircle size={17} weight="fill" className="text-emerald-400 shrink-0" />
+                            <CheckCircle size={17} weight="fill" className="text-emerald-400 shrink-0" aria-hidden="true" />
                           ) : unlocked ? (
                             <span className="w-4 h-4 rounded-full border border-amber-300/60 text-[10px] font-tabular flex items-center justify-center text-amber-200 shrink-0">
                               {order}
                             </span>
                           ) : (
-                            <LockSimple size={16} weight="fill" className="text-stone-400 shrink-0" />
+                            <LockSimple size={16} weight="fill" className="text-stone-400 shrink-0" aria-hidden="true" />
                           )}
 
                           <div className="min-w-0 flex-1">
@@ -235,36 +241,36 @@ export function MapQuestDock({
                               </span>
                               <span className="font-tabular text-emerald-300">+{lesson.xpReward} XP</span>
                               <span className="font-tabular text-amber-300">+{lesson.goldReward} Ouro</span>
-                              {deepLink && (
-                                <a
-                                  href={deepLink}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="inline-flex items-center gap-0.5 text-amber-200 hover:underline"
-                                >
-                                  <span>Abrir</span>
-                                  <ArrowSquareOut size={12} />
-                                </a>
-                              )}
                             </div>
                           </div>
-                        </div>
+                        </button>
 
-                        {done && (
-                          <button
-                            type="button"
-                            title="Desfazer conclusão"
-                            aria-label={`Desfazer conclusão de ${lesson.title}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              revertLesson(lesson.id);
-                            }}
-                            className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-rose-300 cursor-pointer"
-                          >
-                            <ArrowCounterClockwise size={15} />
-                          </button>
-                        )}
+                        <div className="flex items-center gap-1 shrink-0">
+                          {deepLink && (
+                            <a
+                              href={deepLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Abrir ${lesson.title} na plataforma externa`}
+                              className="h-8 px-2 rounded-lg warm-glass-elevated text-[11px] font-semibold text-amber-200 inline-flex items-center gap-1 hover:underline"
+                            >
+                              <span>Abrir</span>
+                              <ArrowSquareOut size={12} aria-hidden="true" />
+                            </a>
+                          )}
+
+                          {done && (
+                            <button
+                              type="button"
+                              title="Desfazer conclusão"
+                              aria-label={`Desfazer conclusão de ${lesson.title}`}
+                              onClick={() => revertLesson(lesson.id)}
+                              className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-[var(--text-muted)] hover:text-rose-300 cursor-pointer"
+                            >
+                              <ArrowCounterClockwise size={15} />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     );
                   })

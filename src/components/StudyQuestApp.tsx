@@ -1,13 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { MotionConfig } from "motion/react";
 import { BookOpenText, MapTrifold, Storefront, Ticket } from "@phosphor-icons/react";
-import { uid } from "@/lib/game";
+import { toDateKey, uid } from "@/lib/game";
 import { useStudyQuestStore } from "@/lib/store";
-import { getSupabaseClient, pullCloudGameData, pushCloudGameData } from "@/lib/supabase";
+import {
+  fetchCampfireVisitors,
+  getSupabaseClient,
+  isSupabaseConfigured,
+  pullCloudGameData,
+  pushCloudGameData,
+  sendCampfireReaction,
+} from "@/lib/supabase";
+import type { CampfireVisitor } from "@/lib/types";
 import { GrimoirePanel } from "./GrimoirePanel";
 import { HudHeader, type MainTab, type TimeMode } from "./HudHeader";
 import { MapQuestDock } from "./MapQuestDock";
+import { OnboardingAuthModal } from "./OnboardingAuthModal";
 import { PixelAvatarCanvas } from "./PixelSprites";
 import { SettingsSyncModal } from "./SettingsSyncModal";
 import { TavernShopPanel } from "./TavernShopPanel";
@@ -19,21 +29,28 @@ export function StudyQuestApp() {
   const data = useStudyQuestStore((s) => s.data);
   const toasts = useStudyQuestStore((s) => s.toasts);
   const dismissToast = useStudyQuestStore((s) => s.dismissToast);
+  const pushToast = useStudyQuestStore((s) => s.pushToast);
   const levelUpModal = useStudyQuestStore((s) => s.levelUpModal);
   const closeLevelUpModal = useStudyQuestStore((s) => s.closeLevelUpModal);
   const replaceGameData = useStudyQuestStore((s) => s.replaceGameData);
+  const signOutLocal = useStudyQuestStore((s) => s.signOutLocal);
 
   const [activeTab, setActiveTab] = useState<MainTab>("map");
+  const [grimoireInitialTab, setGrimoireInitialTab] = useState<"builder" | "notebook" | "import">("builder");
   const [timeMode, setTimeMode] = useState<TimeMode>("auto");
   const [lightMode, setLightMode] = useState(
     () => typeof window !== "undefined" && window.localStorage.getItem("studyquest_theme") === "light",
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalView, setAuthModalView] = useState<"auth" | "onboarding">("auth");
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [suggestedName, setSuggestedName] = useState<string | undefined>(undefined);
   const [cloudConnected, setCloudConnected] = useState(false);
+  const [visitors, setVisitors] = useState<CampfireVisitor[]>([]);
+  const [receivedReactionsToday, setReceivedReactionsToday] = useState(0);
   const [particles, setParticles] = useState<FloatingMapParticle[]>([]);
   const [pushPreview, setPushPreview] = useState<{ title: string; body: string } | null>(null);
-
-  const initialPullDoneRef = useRef(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle("light", lightMode);
@@ -45,35 +62,96 @@ export function StudyQuestApp() {
     }
   }, []);
 
-  // Verifica sessão Supabase e puxa dados iniciais se mais novos
+  const refreshCampfire = useCallback(async () => {
+    const res = await fetchCampfireVisitors(toDateKey());
+    if (!res.error) {
+      setVisitors(res.visitors);
+      setReceivedReactionsToday(res.receivedReactionsToday);
+    }
+  }, []);
+
+  // Escuta mudanças de autenticação Supabase (Google OAuth + Magic Link) e sincroniza estado inicial
   useEffect(() => {
-    if (!hydrated || initialPullDoneRef.current) return;
+    if (!hydrated) return;
     const client = getSupabaseClient();
     if (!client) return;
-    initialPullDoneRef.current = true;
 
-    client.auth.getUser().then(async ({ data: auth }) => {
-      if (!auth.user) return;
+    let active = true;
+
+    async function syncOnSignIn(email: string | null, fullName?: string) {
+      if (!active) return;
+      setUserEmail(email);
+      setSuggestedName(fullName);
+      if (!email) {
+        setCloudConnected(false);
+        setVisitors([]);
+        setReceivedReactionsToday(0);
+        return;
+      }
+
       setCloudConnected(true);
       const pulled = await pullCloudGameData();
+      if (!active) return;
       if (pulled.data) {
         const remoteTs = new Date(pulled.data.updatedAt || pulled.updatedAt || 0).getTime();
         const localTs = new Date(useStudyQuestStore.getState().data.updatedAt || 0).getTime();
         if (remoteTs > localTs) {
           replaceGameData(pulled.data);
         }
+      } else {
+        // Primeira conta nova na nuvem: se o usuário já concluiu onboarding local, sobe para nuvem
+        const local = useStudyQuestStore.getState().data;
+        if (local.settings.onboardingDone) {
+          pushCloudGameData(local).catch(() => {});
+        }
       }
-    });
-  }, [hydrated, replaceGameData]);
 
-  // Auto-sync debounced quando conectado ao Supabase
+      refreshCampfire().catch(() => {});
+    }
+
+    client.auth.getUser().then(({ data: auth }) => {
+      const user = auth.user;
+      const metaName =
+        (user?.user_metadata?.full_name as string | undefined) ||
+        (user?.user_metadata?.name as string | undefined);
+      syncOnSignIn(user?.email ?? null, metaName);
+    });
+
+    const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user;
+      const metaName =
+        (user?.user_metadata?.full_name as string | undefined) ||
+        (user?.user_metadata?.name as string | undefined);
+      syncOnSignIn(user?.email ?? null, metaName);
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [hydrated, replaceGameData, refreshCampfire]);
+
+  // Auto-sync debounced (privado + resumo público na fogueira)
   useEffect(() => {
     if (!hydrated || !cloudConnected) return;
     const timer = window.setTimeout(() => {
-      pushCloudGameData(data).catch(() => {});
+      pushCloudGameData(data)
+        .then(() => refreshCampfire())
+        .catch(() => {});
     }, 1800);
     return () => window.clearTimeout(timer);
-  }, [hydrated, cloudConnected, data]);
+  }, [hydrated, cloudConnected, data, refreshCampfire]);
+
+  // Atualiza visitantes da Fogueira Comunitária a cada 60s quando a aba está visível
+  useEffect(() => {
+    if (!hydrated || !cloudConnected) return;
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        refreshCampfire().catch(() => {});
+      }
+    }, 60_000);
+    return () => window.clearInterval(interval);
+  }, [hydrated, cloudConnected, refreshCampfire]);
 
   function handleToggleTheme() {
     const next = !lightMode;
@@ -101,7 +179,91 @@ export function StudyQuestApp() {
     }, 6500);
   }, []);
 
+  const handleSignOut = useCallback(async () => {
+    if (cloudConnected) {
+      const ok = window.confirm(
+        `Deseja sair da conta ${userEmail ?? ""}? Seu progresso já será sincronizado na nuvem antes de encerrar a sessão.`,
+      );
+      if (!ok) return;
+      await pushCloudGameData(useStudyQuestStore.getState().data).catch(() => {});
+      const client = getSupabaseClient();
+      await client?.auth.signOut().catch(() => {});
+      setUserEmail(null);
+      setSuggestedName(undefined);
+      setCloudConnected(false);
+      setVisitors([]);
+      setReceivedReactionsToday(0);
+      signOutLocal();
+      setActiveTab("map");
+      setAuthModalView("auth");
+      setAuthModalOpen(true);
+      pushToast({ kind: "info", title: "Sessão encerrada com sucesso" });
+      return;
+    }
+
+    const ok = window.confirm(
+      "Sair do perfil atual e voltar para a tela inicial (escolher personagem e trilha CONFEF / FullCycle)?\n\nObs.: no modo offline sem Supabase, isso reinicia o progresso salvo neste navegador. Se quiser apenas trocar de trilha mantendo seu XP e Ouro, clique em Cancelar e use Grimório → Trilhas prontas.",
+    );
+    if (!ok) return;
+    signOutLocal();
+    setActiveTab("map");
+    setAuthModalView(isSupabaseConfigured() ? "auth" : "onboarding");
+    setAuthModalOpen(false);
+    pushToast({ kind: "info", title: "Sessão local encerrada · Escolha seu personagem e trilha" });
+  }, [cloudConnected, userEmail, signOutLocal, pushToast]);
+
+  const handleReactVisitor = useCallback(
+    async (visitor: CampfireVisitor) => {
+      if (visitor.reactedByMe) return;
+
+      // Estado otimista imediato na UI
+      setVisitors((prev) =>
+        prev.map((v) =>
+          v.userId === visitor.userId
+            ? { ...v, reactedByMe: true, reactionCount: v.reactionCount + 1 }
+            : v,
+        ),
+      );
+      spawnParticle(`🔥 Incentivo enviado para ${visitor.displayName.split(" ")[0]}!`);
+
+      const res = await sendCampfireReaction(visitor.userId, toDateKey());
+      if (!res.ok) {
+        // Reverte caso falhe na rede
+        setVisitors((prev) =>
+          prev.map((v) =>
+            v.userId === visitor.userId
+              ? { ...v, reactedByMe: false, reactionCount: Math.max(0, v.reactionCount - 1) }
+              : v,
+          ),
+        );
+        pushToast({ kind: "error", title: res.error || "Não foi possível enviar a reação." });
+      } else {
+        pushToast({
+          kind: "reward",
+          title: `🔥 Você aqueceu a fogueira de ${visitor.displayName}!`,
+        });
+      }
+    },
+    [pushToast, spawnParticle],
+  );
+
   const unusedTickets = data.tickets.filter((t) => !t.usedAt).length;
+  const needsOnboarding = hydrated && !data.settings.onboardingDone;
+  const showOnboardingOrAuth = authModalOpen || needsOnboarding;
+  const effectiveModalView: "auth" | "onboarding" = authModalOpen
+    ? authModalView
+    : isSupabaseConfigured() && !userEmail
+      ? "auth"
+      : "onboarding";
+
+  useEffect(() => {
+    if (!levelUpModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeLevelUpModal();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [levelUpModal, closeLevelUpModal]);
 
   if (!hydrated) {
     return (
@@ -127,20 +289,26 @@ export function StudyQuestApp() {
   ];
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="relative min-h-[100dvh] w-full overflow-x-hidden">
-      {/* TELA 1 ( REFEITA ): PALCO 2D FULL-VIEWPORT + HUD E DOCK EM WARM GLASSMORPHISM */}
+      {/* TELA 1: PALCO 2D FULL-VIEWPORT + HUD E DOCK EM WARM GLASSMORPHISM */}
       {activeTab === "map" ? (
         <div className="relative w-full h-[100dvh] overflow-hidden">
-          {/* Mundo 2D ocupando 100% do palco */}
-          <WorldMap2D particles={particles} timeMode={timeMode} />
+          <WorldMap2D
+            particles={particles}
+            timeMode={timeMode}
+            visitors={visitors}
+            onReactVisitor={handleReactVisitor}
+          />
 
           {/* HUD Superior Flutuante */}
           <div className="fixed top-0 inset-x-0 z-30 pointer-events-none pt-safe px-3 sm:px-5">
-            <div className="max-w-5xl mx-auto space-y-2 pointer-events-auto">
+            <div className="max-w-6xl mx-auto space-y-2 pointer-events-auto">
               {pushPreview && (
-                <div
+                <button
+                  type="button"
                   onClick={() => setPushPreview(null)}
-                  className="warm-glass border-amber-300/45 p-3 flex items-start gap-3 cursor-pointer"
+                  className="w-full text-left warm-glass border-amber-300/45 p-3 flex items-start gap-3 cursor-pointer"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
@@ -149,16 +317,30 @@ export function StudyQuestApp() {
                     </div>
                     <p className="text-xs text-[var(--text-secondary)] mt-0.5">{pushPreview.body}</p>
                   </div>
-                </div>
+                </button>
               )}
 
               <HudHeader
                 activeTab={activeTab}
-                onSelectTab={setActiveTab}
+                onSelectTab={(tab) => {
+                  if (tab === "grimoire") setGrimoireInitialTab("builder");
+                  setActiveTab(tab);
+                }}
                 lightMode={lightMode}
                 onToggleTheme={handleToggleTheme}
                 onOpenSettings={() => setSettingsOpen(true)}
+                onOpenAuth={() => {
+                  if (isSupabaseConfigured()) {
+                    setAuthModalView("auth");
+                    setAuthModalOpen(true);
+                  } else {
+                    setSettingsOpen(true);
+                  }
+                }}
+                onSignOut={handleSignOut}
                 cloudConnected={cloudConnected}
+                visitorsCount={visitors.length}
+                receivedReactionsToday={receivedReactionsToday}
                 timeMode={timeMode}
                 onCycleTimeMode={handleCycleTimeMode}
                 floating
@@ -171,31 +353,41 @@ export function StudyQuestApp() {
             <div className="pointer-events-auto">
               <MapQuestDock
                 onSpawnParticle={spawnParticle}
-                onGoToGrimoire={() => setActiveTab("grimoire")}
+                onGoToGrimoire={() => {
+                  setGrimoireInitialTab("builder");
+                  setActiveTab("grimoire");
+                }}
               />
             </div>
           </div>
         </div>
       ) : (
-        /* OUTRAS TELAS (aguardando seu OK antes do redesign visual) */
         <div className="min-h-[100dvh] pb-24 md:pb-10">
-          <main className="max-w-5xl w-full mx-auto px-3 sm:px-5 pt-safe space-y-4">
+          <main className="max-w-6xl w-full mx-auto px-3 sm:px-5 pt-safe space-y-4">
             <HudHeader
               activeTab={activeTab}
-              onSelectTab={setActiveTab}
+              onSelectTab={(tab) => {
+                if (tab === "grimoire") setGrimoireInitialTab("builder");
+                setActiveTab(tab);
+              }}
               lightMode={lightMode}
               onToggleTheme={handleToggleTheme}
               onOpenSettings={() => setSettingsOpen(true)}
+              onSignOut={handleSignOut}
               cloudConnected={cloudConnected}
+              visitorsCount={visitors.length}
+              receivedReactionsToday={receivedReactionsToday}
             />
-            {activeTab === "grimoire" && <GrimoirePanel />}
+            {activeTab === "grimoire" && (
+              <GrimoirePanel key={grimoireInitialTab} initialSubTab={grimoireInitialTab} />
+            )}
             {activeTab === "shop" && <TavernShopPanel onGoToBag={() => setActiveTab("bag")} />}
             {activeTab === "bag" && <TicketsBagPanel onGoToShop={() => setActiveTab("shop")} />}
           </main>
         </div>
       )}
 
-      {/* Tab Bar Inferior Warm Glass para iPhone / Mobile (alvos >=44pt) */}
+      {/* Tab Bar Inferior Warm Glass para iPhone / Mobile */}
       <nav
         aria-label="Navegação principal mobile"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-safe pt-1 pointer-events-none"
@@ -207,12 +399,13 @@ export function StudyQuestApp() {
               <button
                 key={id}
                 type="button"
-                onClick={() => setActiveTab(id)}
+                onClick={() => {
+                  if (id === "grimoire") setGrimoireInitialTab("builder");
+                  setActiveTab(id);
+                }}
                 aria-current={active ? "page" : undefined}
                 className={`relative min-h-[44px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition cursor-pointer ${
-                  active
-                    ? "bg-amber-400/20 text-amber-200 border border-amber-300/35"
-                    : "text-[var(--text-secondary)]"
+                  active ? "pill-nav-active" : "text-[var(--text-secondary)]"
                 }`}
               >
                 <Icon size={18} weight={active ? "fill" : "duotone"} aria-hidden="true" />
@@ -230,12 +423,13 @@ export function StudyQuestApp() {
 
       {/* Toasts Flutuantes Warm Glass */}
       {toasts.length > 0 && (
-        <div className="fixed top-24 right-3 sm:right-5 z-50 space-y-2 max-w-xs w-full pointer-events-none">
+        <div role="status" aria-live="polite" className="fixed top-24 right-3 sm:right-5 z-50 space-y-2 max-w-xs w-full pointer-events-none">
           {toasts.map((t) => (
-            <div
+            <button
               key={t.id}
+              type="button"
               onClick={() => dismissToast(t.id)}
-              className={`pointer-events-auto warm-glass p-3.5 cursor-pointer transition ${
+              className={`w-full text-left pointer-events-auto warm-glass p-3.5 cursor-pointer transition ${
                 t.kind === "error"
                   ? "border-rose-400/50"
                   : t.kind === "shield"
@@ -245,20 +439,26 @@ export function StudyQuestApp() {
             >
               <div className="text-xs font-bold">{t.title}</div>
               {t.subtitle && <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">{t.subtitle}</div>}
-            </div>
+            </button>
           ))}
         </div>
       )}
 
       {/* Modal de Level Up */}
       {levelUpModal && (
-        <div
-          onClick={closeLevelUpModal}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Fechar aviso de novo nível"
+            onClick={closeLevelUpModal}
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm cursor-default"
+          />
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm warm-glass border-amber-300/60 p-6 text-center space-y-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="levelup-modal-title"
+            className="relative z-10 w-full max-w-sm warm-glass border-amber-300/60 p-6 text-center space-y-4"
           >
             <div className="w-20 h-20 mx-auto rounded-2xl warm-glass-elevated border-amber-400/40 flex items-center justify-center">
               <PixelAvatarCanvas level={levelUpModal.level} className="w-14 h-14" />
@@ -267,7 +467,9 @@ export function StudyQuestApp() {
               <div className="text-xs font-tabular uppercase tracking-widest text-amber-300 font-bold">
                 Novo Marco Conquistado
               </div>
-              <h3 className="text-2xl font-extrabold">Nível {levelUpModal.level}</h3>
+              <h3 id="levelup-modal-title" className="text-2xl font-extrabold">
+                Nível {levelUpModal.level}
+              </h3>
               <p className="text-sm font-semibold text-emerald-300">{levelUpModal.title}</p>
               <p className="text-xs text-[var(--text-secondary)] pt-1">
                 Seu conhecimento é permanente — e seu acampamento no Vale 2D evolui junto com você!
@@ -284,6 +486,31 @@ export function StudyQuestApp() {
         </div>
       )}
 
+      {/* Modal de Login (Google + Magic Link) & Onboarding de Novos Usuários */}
+      {showOnboardingOrAuth && (
+        <OnboardingAuthModal
+          key={`${effectiveModalView}-${userEmail ?? "offline"}`}
+          open={showOnboardingOrAuth}
+          initialView={effectiveModalView}
+          userEmail={userEmail}
+          suggestedName={suggestedName}
+          canClose={!needsOnboarding}
+          onClose={() => setAuthModalOpen(false)}
+          onFinishOnboarding={(choice) => {
+            setAuthModalOpen(false);
+            if (choice === "import") {
+              setGrimoireInitialTab("import");
+              setActiveTab("grimoire");
+            } else if (choice === "empty") {
+              setGrimoireInitialTab("builder");
+              setActiveTab("grimoire");
+            } else {
+              setActiveTab("map");
+            }
+          }}
+        />
+      )}
+
       {/* Modal de Push, iPhone, Supabase & Backup */}
       <SettingsSyncModal
         open={settingsOpen}
@@ -292,5 +519,6 @@ export function StudyQuestApp() {
         onCloudStatusChange={setCloudConnected}
       />
     </div>
+    </MotionConfig>
   );
 }

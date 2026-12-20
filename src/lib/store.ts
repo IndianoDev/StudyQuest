@@ -11,8 +11,17 @@ import {
   updateSummary,
   useTicket as redeemTicket,
 } from "./game";
-import { createInitialData, makeLesson } from "./seed";
+import {
+  confef2026Campaign,
+  createInitialData,
+  createStarterData,
+  defaultCampaign,
+  makeLesson,
+  normalizeGameData,
+  type StarterMode,
+} from "./seed";
 import type {
+  AvatarVariant,
   Campaign,
   CourseQuest,
   GameData,
@@ -50,6 +59,12 @@ interface StudyQuestStore {
 
   // Perfil & Configurações
   setProfileName: (name: string) => void;
+  setProfileAvatar: (avatar: AvatarVariant) => void;
+  toggleProfileAvatar: () => void;
+  completeOnboarding: (mode: StarterMode, name: string, avatar: AvatarVariant) => void;
+  loadPresetCampaign: (preset: "fullcycle" | "confef2026") => void;
+  reopenOnboarding: () => void;
+  signOutLocal: () => void;
   toggleFreeRoam: () => void;
   dismissInstallHint: () => void;
   updateNotifications: (patch: Partial<NotificationPrefs>) => void;
@@ -242,6 +257,66 @@ export const useStudyQuestStore = create<StudyQuestStore>()(
         set((s) => ({
           data: stamp({ ...s.data, profile: { ...s.data.profile, name: name.trim() || "Aventureiro" } }),
         })),
+
+      setProfileAvatar: (avatar) =>
+        set((s) => ({
+          data: stamp({ ...s.data, profile: { ...s.data.profile, avatar } }),
+        })),
+
+      toggleProfileAvatar: () =>
+        set((s) => {
+          const next: AvatarVariant = s.data.profile.avatar === "female" ? "male" : "female";
+          return {
+            data: stamp({ ...s.data, profile: { ...s.data.profile, avatar: next } }),
+          };
+        }),
+
+      completeOnboarding: (mode, name, avatar) => {
+        const starter = createStarterData(mode, name, avatar);
+        set({ data: starter, selectedRegionId: starter.campaign.regions[0]?.id ?? null });
+      },
+
+      loadPresetCampaign: (preset) => {
+        const campaign = preset === "confef2026" ? confef2026Campaign() : defaultCampaign();
+        set((s) => ({
+          selectedRegionId: campaign.regions[0]?.id ?? null,
+          data: stamp({
+            ...s.data,
+            campaign,
+            settings: {
+              ...s.data.settings,
+              freeRoam: preset === "confef2026" ? true : s.data.settings.freeRoam,
+            },
+          }),
+        }));
+        get().pushToast({
+          kind: "reward",
+          title:
+            preset === "confef2026"
+              ? "Trilha CONFEF 2026 carregada!"
+              : "Trilha Arquiteto FullCycle carregada!",
+          subtitle:
+            preset === "confef2026"
+              ? "7 paradas · 74 etapas · Exploração Livre ativada para ciclo de matérias."
+              : "5 paradas mapeadas prontas no Vale 2D.",
+        });
+      },
+
+      reopenOnboarding: () =>
+        set((s) => ({
+          data: stamp({
+            ...s.data,
+            settings: { ...s.data.settings, onboardingDone: false },
+          }),
+        })),
+
+      signOutLocal: () => {
+        set({
+          data: createInitialData(),
+          selectedRegionId: null,
+          levelUpModal: null,
+        });
+      },
 
       toggleFreeRoam: () =>
         set((s) => ({
@@ -561,7 +636,7 @@ export const useStudyQuestStore = create<StudyQuestStore>()(
         };
       },
 
-      replaceGameData: (incoming) => set({ data: incoming, selectedRegionId: null }),
+      replaceGameData: (incoming) => set({ data: normalizeGameData(incoming), selectedRegionId: null }),
 
       resetAllData: () => {
         const fresh = stamp(createInitialData());
@@ -650,6 +725,13 @@ export const useStudyQuestStore = create<StudyQuestStore>()(
             },
       ),
       partialize: (state) => ({ data: state.data }),
+      merge: (persisted, current) => {
+        const p = persisted as { data?: Partial<GameData> } | undefined;
+        return {
+          ...current,
+          data: p?.data ? normalizeGameData(p.data) : current.data,
+        };
+      },
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);
       },

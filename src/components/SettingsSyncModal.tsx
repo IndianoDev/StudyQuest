@@ -9,8 +9,10 @@ import {
   pullCloudGameData,
   pushCloudGameData,
   saveSupabaseConfigLocal,
+  signInWithGoogle,
+  signInWithMagicLink,
 } from "@/lib/supabase";
-import type { GameData } from "@/lib/types";
+import type { AvatarVariant, GameData } from "@/lib/types";
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -36,6 +38,9 @@ export function SettingsSyncModal({
   onCloudStatusChange: (connected: boolean) => void;
 }) {
   const data = useStudyQuestStore((s) => s.data);
+  const setProfileAvatar = useStudyQuestStore((s) => s.setProfileAvatar);
+  const reopenOnboarding = useStudyQuestStore((s) => s.reopenOnboarding);
+  const signOutLocal = useStudyQuestStore((s) => s.signOutLocal);
   const updateNotifications = useStudyQuestStore((s) => s.updateNotifications);
   const replaceGameData = useStudyQuestStore((s) => s.replaceGameData);
   const resetAllData = useStudyQuestStore((s) => s.resetAllData);
@@ -84,6 +89,15 @@ export function SettingsSyncModal({
       });
     }
   }, [open, onCloudStatusChange]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -202,23 +216,24 @@ export function SettingsSyncModal({
     setCloudFeedback("Chaves salvas neste navegador! Agora envie o link mágico para seu e-mail.");
   }
 
+  async function handleGoogleLogin() {
+    setSyncBusy(true);
+    setCloudFeedback(null);
+    const res = await signInWithGoogle();
+    if (res.error) {
+      setCloudFeedback(`Erro no Login Google: ${res.error}`);
+      setSyncBusy(false);
+    }
+  }
+
   async function handleSendMagicLink(e: React.FormEvent) {
     e.preventDefault();
-    const client = getSupabaseClient();
-    if (!client) {
-      setCloudFeedback("Salve a URL e a Anon Key do Supabase primeiro.");
-      return;
-    }
     setSyncBusy(true);
+    setCloudFeedback(null);
     try {
-      const { error } = await client.auth.signInWithOtp({
-        email: email.trim(),
-        options: {
-          emailRedirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
-        },
-      });
-      if (error) {
-        setCloudFeedback(`Erro: ${error.message}`);
+      const res = await signInWithMagicLink(email);
+      if (res.error) {
+        setCloudFeedback(`Erro: ${res.error}`);
       } else {
         setCloudFeedback("✨ Link mágico enviado! Abra seu e-mail no PC ou iPhone para conectar.");
       }
@@ -261,11 +276,14 @@ export function SettingsSyncModal({
   }
 
   async function handleSignOut() {
+    await pushCloudGameData(data, subscription?.toJSON() ?? undefined).catch(() => {});
     const client = getSupabaseClient();
     await client?.auth.signOut();
     setUserEmail(null);
     onCloudStatusChange(false);
-    setCloudFeedback("Sessão encerrada (seus dados locais continuam salvos).");
+    signOutLocal();
+    onClose();
+    pushToast({ kind: "info", title: "Sessão encerrada (progresso salvo na nuvem)." });
   }
 
   function handleDownloadFullBackup() {
@@ -295,18 +313,27 @@ export function SettingsSyncModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 overflow-y-auto">
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Fechar janela de configurações"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/70 backdrop-blur-sm cursor-default"
+      />
       <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-2xl bg-card border border-border p-4 sm:p-5 shadow-2xl space-y-4 my-auto max-h-[90vh] overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-modal-title"
+        className="relative z-10 w-full max-w-xl rounded-2xl bg-card border border-border p-4 sm:p-5 shadow-2xl space-y-4 my-auto max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
-          <h2 className="text-base font-bold">⚙️ Notificações iPhone, Nuvem & Backup</h2>
+          <h2 id="settings-modal-title" className="text-base font-bold">
+            ⚙️ Notificações iPhone, Nuvem & Backup
+          </h2>
           <button
             type="button"
+            aria-label="Fechar configurações"
             onClick={onClose}
             className="px-2.5 py-1 rounded-lg bg-card-elevated text-xs font-bold cursor-pointer"
           >
@@ -320,7 +347,7 @@ export function SettingsSyncModal({
             type="button"
             onClick={() => setTab("push")}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
-              tab === "push" ? "bg-emerald-600 text-white" : "bg-card-elevated text-muted-foreground"
+              tab === "push" ? "bg-emerald-700 text-white" : "bg-card-elevated text-muted-foreground"
             }`}
           >
             🔔 Push & Guia iPhone
@@ -329,7 +356,7 @@ export function SettingsSyncModal({
             type="button"
             onClick={() => setTab("cloud")}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
-              tab === "cloud" ? "bg-emerald-600 text-white" : "bg-card-elevated text-muted-foreground"
+              tab === "cloud" ? "bg-emerald-700 text-white" : "bg-card-elevated text-muted-foreground"
             }`}
           >
             ☁️ Supabase (PC ↔ iPhone)
@@ -338,7 +365,7 @@ export function SettingsSyncModal({
             type="button"
             onClick={() => setTab("backup")}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
-              tab === "backup" ? "bg-emerald-600 text-white" : "bg-card-elevated text-muted-foreground"
+              tab === "backup" ? "bg-emerald-700 text-white" : "bg-card-elevated text-muted-foreground"
             }`}
           >
             💾 Backup Local
@@ -389,7 +416,7 @@ export function SettingsSyncModal({
                     type="button"
                     disabled={pushBusy}
                     onClick={handleSubscribePush}
-                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer"
                   >
                     {pushBusy ? "Ativando..." : "Ativar Web Push"}
                   </button>
@@ -497,35 +524,46 @@ export function SettingsSyncModal({
                   type="button"
                   disabled={syncBusy}
                   onClick={handleSyncNow}
-                  className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+                  className="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer"
                 >
                   {syncBusy ? "Sincronizando..." : "🔄 Sincronizar Agora (PC ↔ iPhone)"}
                 </button>
               </div>
             ) : (
-              <form
-                onSubmit={handleSendMagicLink}
-                className="p-3.5 rounded-xl bg-card-elevated border border-border space-y-2.5"
-              >
-                <div className="font-bold">Entrar com E-mail Mágico (sem senha)</div>
-                <div className="flex gap-2">
-                  <input
-                    type="email"
-                    required
-                    placeholder="seu-email@exemplo.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-xl bg-card border border-border"
-                  />
-                  <button
-                    type="submit"
-                    disabled={syncBusy}
-                    className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold shrink-0 cursor-pointer"
-                  >
-                    Enviar Link
-                  </button>
-                </div>
-              </form>
+              <div className="p-3.5 rounded-xl bg-card-elevated border border-border space-y-3">
+                <div className="font-bold">Entrar na sua conta (Multi-usuário + Fogueira Comunitária)</div>
+
+                <button
+                  type="button"
+                  disabled={syncBusy}
+                  onClick={handleGoogleLogin}
+                  className="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-stone-100 text-stone-900 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60"
+                >
+                  <span>G</span>
+                  <span>Continuar com Google</span>
+                </button>
+
+                <form onSubmit={handleSendMagicLink} className="space-y-2 pt-2 border-t border-border">
+                  <div className="text-muted-foreground">Ou entrar com E-mail Mágico (sem senha):</div>
+                  <div className="flex gap-2">
+                    <input
+                      type="email"
+                      required
+                      placeholder="seu-email@exemplo.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="flex-1 px-3 py-2 rounded-xl bg-card border border-border"
+                    />
+                    <button
+                      type="submit"
+                      disabled={syncBusy}
+                      className="px-3.5 py-2 rounded-xl bg-emerald-700 text-white font-bold shrink-0 cursor-pointer"
+                    >
+                      Enviar Link
+                    </button>
+                  </div>
+                </form>
+              </div>
             )}
 
             {cloudFeedback && (
@@ -536,9 +574,56 @@ export function SettingsSyncModal({
           </div>
         )}
 
-        {/* ABA 3: BACKUP LOCAL COMPLETO */}
+        {/* ABA 3: BACKUP LOCAL COMPLETO & PERFIL */}
         {tab === "backup" && (
           <div className="space-y-3.5 text-xs">
+            {/* Seletor de Personagem & Onboarding */}
+            <div className="p-3.5 rounded-xl bg-card-elevated border border-border space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-bold">Personagem na Fogueira</div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    reopenOnboarding();
+                    onClose();
+                  }}
+                  className="text-amber-400 hover:underline font-semibold cursor-pointer"
+                >
+                  Reabrir Boas-vindas
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { id: "male" as AvatarVariant, label: "Dev Masculino", src: "/assets/map/prop-coder-avatar.png" },
+                    {
+                      id: "female" as AvatarVariant,
+                      label: "Dev Feminina",
+                      src: "/assets/map/prop-coder-avatar-female.png",
+                    },
+                  ] as const
+                ).map((opt) => {
+                  const active = data.profile.avatar === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setProfileAvatar(opt.id)}
+                      className={`p-2 rounded-xl border flex items-center gap-2.5 cursor-pointer transition ${
+                        active
+                          ? "bg-emerald-500/15 border-emerald-400/60 font-bold"
+                          : "bg-card border-border text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={opt.src} alt="" className="w-8 h-8 object-contain pixel-canvas" />
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="p-3.5 rounded-xl bg-card-elevated border border-border flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="font-bold">Exportar Backup Completo (.json)</div>
@@ -549,7 +634,7 @@ export function SettingsSyncModal({
               <button
                 type="button"
                 onClick={handleDownloadFullBackup}
-                className="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-bold cursor-pointer"
               >
                 ⬇ Baixar Backup
               </button>

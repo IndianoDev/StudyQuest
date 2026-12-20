@@ -79,7 +79,7 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
             <button
               type="button"
               onClick={() => setShowNewForm((v) => !v)}
-              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition cursor-pointer"
             >
               {showNewForm ? "Fechar" : "+ Novo Prêmio"}
             </button>
@@ -155,7 +155,7 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold cursor-pointer"
                 >
                   Salvar na Taverna
                 </button>
@@ -229,9 +229,9 @@ export function TavernShopPanel({ onGoToBag }: { onGoToBag: () => void }) {
                       <div className="flex items-center gap-1">
                         <input
                           type="number"
+                          aria-label={`Novo custo em Ouro para ${item.title}`}
                           min={10}
                           step={10}
-                          autoFocus
                           value={draftCost}
                           onChange={(e) => setDraftCost(Number(e.target.value))}
                           onBlur={() => {

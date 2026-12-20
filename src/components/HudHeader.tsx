@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import {
+  ArrowsLeftRight,
   BellRinging,
   BookOpenText,
   CloudSun,
   MapTrifold,
   MoonStars,
+  SignOut,
   Storefront,
   SunDim,
   Ticket,
+  UsersThree,
 } from "@phosphor-icons/react";
 import { levelInfo, streakStatus } from "@/lib/game";
 import { useStudyQuestStore } from "@/lib/store";
@@ -24,7 +27,11 @@ interface HudHeaderProps {
   lightMode: boolean;
   onToggleTheme: () => void;
   onOpenSettings: () => void;
+  onOpenAuth?: () => void;
+  onSignOut?: () => void;
   cloudConnected: boolean;
+  visitorsCount?: number;
+  receivedReactionsToday?: number;
   timeMode?: TimeMode;
   onCycleTimeMode?: () => void;
   floating?: boolean;
@@ -43,13 +50,18 @@ export function HudHeader({
   lightMode,
   onToggleTheme,
   onOpenSettings,
+  onOpenAuth,
+  onSignOut,
   cloudConnected,
+  visitorsCount = 0,
+  receivedReactionsToday = 0,
   timeMode = "auto",
   onCycleTimeMode,
   floating = false,
 }: HudHeaderProps) {
   const data = useStudyQuestStore((s) => s.data);
   const setCampaignTitle = useStudyQuestStore((s) => s.setCampaignTitle);
+  const toggleProfileAvatar = useStudyQuestStore((s) => s.toggleProfileAvatar);
 
   const [editingTitle, setEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState(data.campaign.title);
@@ -58,6 +70,14 @@ export function HudHeader({
   const streak = streakStatus(data);
   const pct = Math.max(4, Math.min(100, Math.round(lvl.progress * 100)));
   const unusedTickets = data.tickets.filter((t) => !t.usedAt).length;
+
+  const isFemale = data.profile.avatar === "female";
+  const avatarSrc = isFemale
+    ? "/assets/map/prop-coder-avatar-female.png"
+    : "/assets/map/prop-coder-avatar.png";
+  const avatarToggleTitle = isFemale
+    ? "Personagem: Dev Feminina — clique para trocar para Dev Masculino"
+    : "Personagem: Dev Masculino — clique para trocar para Dev Feminina";
 
   function submitTitle() {
     setCampaignTitle(draftTitle);
@@ -77,29 +97,28 @@ export function HudHeader({
         floating ? "w-full" : ""
       }`}
     >
-      {/* DESKTOP / TABLET HUD (fiel à barra superior da referência) */}
-      <div className="hidden md:flex items-center justify-between gap-4">
+      {/* DESKTOP / TABLET HUD (Reflow-safe em 1024px–1440px, sem overflow horizontal) */}
+      <div className="hidden md:flex items-center justify-between gap-2.5">
         {/* Marca + Título da Campanha */}
-        <div className="flex items-center gap-3 min-w-0 shrink-0">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0 shrink-0">
+          <div className="flex items-center gap-1.5">
             <span className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-400/35 flex items-center justify-center shadow-inner">
               <MapTrifold size={16} weight="duotone" className="text-amber-300" aria-hidden="true" />
             </span>
             <span className="text-sm font-extrabold tracking-tight">StudyQuest</span>
           </div>
 
-          <span className="h-4 w-px bg-[var(--glass-border)]" aria-hidden="true" />
+          <span className="h-4 w-px bg-[var(--glass-border)] hidden xl:inline-block" aria-hidden="true" />
 
           {editingTitle ? (
             <input
               type="text"
-              autoFocus
               aria-label="Editar título da campanha"
               value={draftTitle}
               onChange={(e) => setDraftTitle(e.target.value)}
               onBlur={submitTitle}
               onKeyDown={(e) => e.key === "Enter" && submitTitle()}
-              className="px-2 py-0.5 rounded-lg warm-glass-elevated text-sm font-semibold w-48 focus:outline-none focus:border-amber-400"
+              className="px-2 py-0.5 rounded-lg warm-glass-elevated text-sm font-semibold w-40 focus:outline-none focus:border-amber-400"
             />
           ) : (
             <button
@@ -109,7 +128,7 @@ export function HudHeader({
                 setDraftTitle(data.campaign.title);
                 setEditingTitle(true);
               }}
-              className="text-sm font-semibold text-[var(--text-primary)] hover:text-amber-300 transition truncate max-w-[200px] cursor-pointer"
+              className="hidden xl:inline-block text-sm font-semibold text-[var(--text-primary)] hover:text-amber-300 transition truncate max-w-[165px] cursor-pointer"
             >
               {data.campaign.title}
             </button>
@@ -117,14 +136,13 @@ export function HudHeader({
         </div>
 
         {/* Barra de Nível + XP Arcane Dawn (centro) */}
-        <div className="flex-1 max-w-sm min-w-[200px]">
+        <div className="flex-1 max-w-[260px] min-w-[125px]">
           <div className="flex items-baseline justify-between gap-2 text-xs mb-1">
-            <span className="font-bold text-[var(--text-primary)]" title={lvl.title}>
-              Nível <span className="font-tabular">{lvl.level}</span>
-              <span className="hidden xl:inline text-[var(--text-secondary)] font-medium"> · {lvl.title}</span>
+            <span className="font-bold text-[var(--text-primary)] truncate" title={`${data.profile.name} · ${lvl.title}`}>
+              Nv.<span className="font-tabular">{lvl.level}</span>
             </span>
-            <span className="font-tabular text-[11px] text-[var(--text-secondary)]">
-              {lvl.xpIntoLevel.toLocaleString("pt-BR")} / {lvl.xpForNext.toLocaleString("pt-BR")} XP
+            <span className="font-tabular text-[11px] text-[var(--text-secondary)] shrink-0">
+              {lvl.xpIntoLevel.toLocaleString("pt-BR")}/{lvl.xpForNext.toLocaleString("pt-BR")} XP
             </span>
           </div>
           <div
@@ -143,40 +161,45 @@ export function HudHeader({
         </div>
 
         {/* Economia (Ouro + Fogueira) & Controles */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {/* Ouro */}
           <div
             title="Moeda da Taverna — gaste sem perder Nível"
-            className="px-2.5 py-1.5 rounded-xl warm-glass-elevated flex items-center gap-1.5 text-xs font-bold"
+            className="px-2 py-1.5 rounded-xl warm-glass-elevated flex items-center gap-1 text-xs font-bold"
           >
-            <PixelAtlasIcon kind="coin" size={16} />
+            <PixelAtlasIcon kind="coin" size={15} />
             <span className="font-tabular text-amber-300">
               {data.profile.gold.toLocaleString("pt-BR")}
             </span>
-            <span className="text-[var(--text-secondary)] font-medium">Ouro</span>
           </div>
 
-          {/* Fogueira / Escudo */}
+          {/* Fogueira / Escudo + Reações Recebidas */}
           <div
             title={
               streak.protectedToday
                 ? "Dia Livre ativo! Fogueira protegida por 24h"
-                : "Dias seguidos mantendo sua fogueira acesa"
+                : receivedReactionsToday > 0
+                  ? `Fogueira de ${streak.count} dias · ${receivedReactionsToday} amigo(s) enviaram 🔥 hoje!`
+                  : "Dias seguidos mantendo sua fogueira acesa"
             }
-            className={`px-2.5 py-1.5 rounded-xl border flex items-center gap-1.5 text-xs font-bold ${
-              streak.protectedToday
-                ? "bg-emerald-950/65 border-emerald-400/40 text-emerald-300"
-                : "bg-amber-950/55 border-orange-400/35 text-orange-200"
+            className={`px-2 py-1.5 rounded-xl flex items-center gap-1 text-xs font-bold ${
+              streak.protectedToday ? "pill-shield" : "pill-streak"
             }`}
           >
-            <PixelAtlasIcon kind={streak.protectedToday ? "shield" : "flame"} size={16} />
-            <span className="font-tabular">
-              {streak.count} {streak.count === 1 ? "dia" : "dias"}
-            </span>
+            <PixelAtlasIcon kind={streak.protectedToday ? "shield" : "flame"} size={15} />
+            <span className="font-tabular">{streak.count}d</span>
+            {receivedReactionsToday > 0 && (
+              <span className="px-1 py-0.2 rounded-full bg-black/20 text-[10px] font-tabular">
+                +{receivedReactionsToday}
+              </span>
+            )}
           </div>
 
           {/* Navegação compacta integrada ao HUD */}
-          <nav aria-label="Seções principais" className="hidden lg:flex items-center gap-1 pl-1 border-l border-[var(--glass-border)]">
+          <nav
+            aria-label="Seções principais"
+            className="hidden lg:flex items-center gap-1 pl-1 border-l border-[var(--glass-border)]"
+          >
             {navTabs.map(({ id, label, Icon, badge }) => {
               const active = activeTab === id;
               return (
@@ -185,9 +208,9 @@ export function HudHeader({
                   type="button"
                   onClick={() => onSelectTab(id)}
                   aria-current={active ? "page" : undefined}
-                  className={`relative px-2.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
+                  className={`relative px-2 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 cursor-pointer ${
                     active
-                      ? "bg-amber-400/20 text-amber-200 border border-amber-300/40"
+                      ? "pill-nav-active"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5"
                   }`}
                 >
@@ -203,18 +226,44 @@ export function HudHeader({
             })}
           </nav>
 
-          {/* Clima 2D + Tema + Push/Sync */}
+          {/* Trocar Personagem + Visitantes + Clima + Tema + Push/Nuvem + Sair */}
           <div className="flex items-center gap-1 pl-1 border-l border-[var(--glass-border)]">
+            <button
+              type="button"
+              onClick={toggleProfileAvatar}
+              title={avatarToggleTitle}
+              aria-label={avatarToggleTitle}
+              className="h-8 px-1.5 rounded-xl warm-glass-elevated hover:border-amber-300/50 flex items-center gap-1 transition active:scale-[0.97] cursor-pointer"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={avatarSrc}
+                alt=""
+                aria-hidden="true"
+                className="w-5 h-5 object-contain pixel-canvas"
+              />
+              <ArrowsLeftRight size={12} weight="bold" className="text-amber-300" aria-hidden="true" />
+            </button>
+
+            {visitorsCount > 0 && activeTab === "map" && (
+              <span
+                title={`${visitorsCount} aventureiro(s) estudando na sua fogueira hoje`}
+                className="h-8 px-2 rounded-xl pill-shield text-[11px] font-tabular font-bold flex items-center gap-1"
+              >
+                <UsersThree size={14} weight="duotone" aria-hidden="true" />
+                <span>{visitorsCount}</span>
+              </span>
+            )}
+
             {activeTab === "map" && onCycleTimeMode && (
               <button
                 type="button"
                 onClick={onCycleTimeMode}
                 title={`Ciclo de iluminação 2D: ${TIME_LABELS[timeMode]}`}
                 aria-label={`Alternar iluminação do mapa 2D (${TIME_LABELS[timeMode]})`}
-                className="h-8 px-2 rounded-xl warm-glass-elevated text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 transition cursor-pointer"
+                className="w-8 h-8 rounded-xl warm-glass-elevated text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center transition cursor-pointer"
               >
-                <CloudSun size={15} weight="duotone" className="text-amber-300" aria-hidden="true" />
-                <span className="hidden xl:inline">{TIME_LABELS[timeMode]}</span>
+                <CloudSun size={16} weight="duotone" className="text-amber-300" aria-hidden="true" />
               </button>
             )}
 
@@ -230,9 +279,9 @@ export function HudHeader({
 
             <button
               type="button"
-              onClick={onOpenSettings}
-              aria-label="Notificações Push, iPhone e Sincronização Nuvem"
-              title="Notificações Push & Sincronização Supabase"
+              onClick={cloudConnected || !onOpenAuth ? onOpenSettings : onOpenAuth}
+              aria-label="Notificações Push, Conta e Sincronização Nuvem"
+              title={cloudConnected ? "Conta conectada · Push & Sincronização" : "Entrar na nuvem / Push & Backup"}
               className="relative w-8 h-8 rounded-xl warm-glass-elevated flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
             >
               <BellRinging size={16} weight="duotone" />
@@ -242,11 +291,23 @@ export function HudHeader({
                 }`}
               />
             </button>
+
+            {onSignOut && (
+              <button
+                type="button"
+                onClick={onSignOut}
+                aria-label="Sair ou trocar usuário e trilha inicial"
+                title={cloudConnected ? "Sair da conta" : "Sair / Trocar usuário ou trilha inicial"}
+                className="w-8 h-8 rounded-xl warm-glass-elevated hover:border-rose-400/50 hover:text-rose-300 text-[var(--text-secondary)] flex items-center justify-center transition cursor-pointer"
+              >
+                <SignOut size={15} weight="duotone" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* MOBILE / IPHONE HUD (fiel ao frame do iPhone da referência + alvos de toque >=44px) */}
+      {/* MOBILE / IPHONE HUD (alvos de toque >=44pt) */}
       <div className="md:hidden space-y-2">
         <div className="flex items-center justify-between gap-2">
           <button
@@ -267,17 +328,29 @@ export function HudHeader({
             </div>
 
             <div
-              className={`px-2.5 py-1 rounded-full border flex items-center gap-1 text-xs font-bold ${
-                streak.protectedToday
-                  ? "bg-emerald-950/70 border-emerald-400/40 text-emerald-300"
-                  : "bg-amber-950/60 border-orange-400/35 text-orange-200"
+              className={`px-2 py-1 rounded-full flex items-center gap-1 text-xs font-bold ${
+                streak.protectedToday ? "pill-shield" : "pill-streak"
               }`}
             >
               <PixelAtlasIcon kind={streak.protectedToday ? "shield" : "flame"} size={14} />
-              <span className="font-tabular">
-                {streak.count} {streak.count === 1 ? "dia" : "dias"}
-              </span>
+              <span className="font-tabular">{streak.count}d</span>
             </div>
+
+            <button
+              type="button"
+              onClick={toggleProfileAvatar}
+              aria-label={avatarToggleTitle}
+              title={avatarToggleTitle}
+              className="w-9 h-9 rounded-xl warm-glass-elevated flex items-center justify-center cursor-pointer active:scale-95 transition"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={avatarSrc}
+                alt=""
+                aria-hidden="true"
+                className="w-6 h-6 object-contain pixel-canvas"
+              />
+            </button>
 
             {activeTab === "map" && onCycleTimeMode && (
               <button
@@ -303,6 +376,18 @@ export function HudHeader({
                 }`}
               />
             </button>
+
+            {onSignOut && (
+              <button
+                type="button"
+                onClick={onSignOut}
+                aria-label="Sair ou trocar usuário e trilha inicial"
+                title={cloudConnected ? "Sair da conta" : "Sair / Trocar usuário"}
+                className="w-9 h-9 rounded-xl warm-glass-elevated text-[var(--text-secondary)] hover:text-rose-300 flex items-center justify-center cursor-pointer"
+              >
+                <SignOut size={17} weight="duotone" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -338,7 +423,7 @@ export function HudHeader({
               type="button"
               onClick={() => onSelectTab(id)}
               className={`px-3 py-1 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
-                active ? "bg-amber-400/20 text-amber-200 border border-amber-300/40" : "text-[var(--text-secondary)]"
+                active ? "pill-nav-active" : "text-[var(--text-secondary)]"
               }`}
             >
               <Icon size={15} weight={active ? "fill" : "duotone"} />
