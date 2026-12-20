@@ -53,6 +53,7 @@ export function SettingsSyncModal({
   const swSupported = typeof window !== "undefined" && "serviceWorker" in navigator;
   const [subscription, setSubscription] = useState<PushSubscription | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
+  const [pushTestBusy, setPushTestBusy] = useState(false);
   const [respectShieldTest, setRespectShieldTest] = useState(true);
 
   // Supabase states
@@ -178,6 +179,7 @@ export function SettingsSyncModal({
   }
 
   async function handleTestPush() {
+    if (pushTestBusy) return;
     if (respectShieldTest && streak.protectedToday) {
       pushToast({
         kind: "shield",
@@ -191,8 +193,9 @@ export function SettingsSyncModal({
     onSimulatedBanner(msg.title, msg.body);
 
     if (subscription) {
+      setPushTestBusy(true);
       try {
-        await fetch("/api/push", {
+        const res = await fetch("/api/push", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -203,11 +206,50 @@ export function SettingsSyncModal({
             respectShield: respectShieldTest,
           }),
         });
-      } catch {
-        // Fallback visual banner already shown
+        const json = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          expired?: boolean;
+          error?: string;
+        };
+        if (res.ok && json.ok) {
+          pushToast({
+            kind: "reward",
+            title: "Push enviado ao aparelho!",
+            subtitle: "Se não aparecer na tela, confira se as notificações do navegador/app estão liberadas no sistema.",
+          });
+        } else {
+          if (json.expired) {
+            await subscription.unsubscribe().catch(() => {});
+            setSubscription(null);
+          }
+          pushToast({
+            kind: "error",
+            title: "Falha no envio do Web Push",
+            subtitle: json.error || `HTTP ${res.status}`,
+          });
+        }
+      } catch (err) {
+        pushToast({
+          kind: "error",
+          title: "Erro de rede ao enviar Web Push",
+          subtitle: err instanceof Error ? err.message : undefined,
+        });
+      } finally {
+        setPushTestBusy(false);
       }
     } else if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
       new Notification(msg.title, { body: msg.body, icon: "/icons/icon-192.png" });
+      pushToast({
+        kind: "info",
+        title: "Notificação local disparada",
+        subtitle: "Clique em Ativar Web Push acima para receber notificações mesmo com o app fechado.",
+      });
+    } else {
+      pushToast({
+        kind: "info",
+        title: "Prévia exibida no app",
+        subtitle: "Para receber notificação real do aparelho, clique primeiro em Ativar Web Push acima!",
+      });
     }
   }
 
@@ -487,11 +529,12 @@ export function SettingsSyncModal({
 
                 <button
                   type="button"
+                  disabled={pushTestBusy}
                   onClick={handleTestPush}
-                  className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <PixelIcon name="bell" size={24} className="w-4 h-4" />
-                  <span>Disparar Push de Teste Agora</span>
+                  <span>{pushTestBusy ? "Enviando Push..." : "Disparar Push de Teste Agora"}</span>
                 </button>
               </div>
             </div>
