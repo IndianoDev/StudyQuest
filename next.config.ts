@@ -16,6 +16,7 @@ function getLocalLanIps(): string[] {
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: getLocalLanIps(),
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
