@@ -38,6 +38,8 @@ const ASSET_URLS = {
   signpostCrate: "/assets/map/prop-signpost-crate.png",
   fenceBush: "/assets/map/prop-fence-bush.png",
   emblems: "/assets/map/sprites-emblems.png",
+  catTabby: "/assets/map/prop-cat-tabby.png",
+  catBlack: "/assets/map/prop-cat-black.png",
 } as const;
 
 type AssetKey = keyof typeof ASSET_URLS;
@@ -58,7 +60,7 @@ function computeTrailWaypoints(
   isMobile: boolean,
 ): Array<{ x: number; y: number; labelSide: "right" | "left" }> {
   if (count === 0) return [];
-  const topPad = isMobile ? 76 : 84;
+  const topPad = isMobile ? 96 : 92;
   const bottomPad = isMobile ? 240 : 176;
   const usableH = Math.max(220, height - topPad - bottomPad);
 
@@ -172,7 +174,7 @@ export function WorldMap2D({
   const activeIdx = useMemo(() => currentRegionIndex(data), [data]);
   const effectiveSelectedId = selectedRegionId ?? regions[Math.max(0, activeIdx)]?.id ?? null;
 
-  const lvl = levelInfo(data.profile.xp);
+  const lvl = levelInfo(data.profile.xp, data.campaign.title);
   const stage = campStage(lvl.level);
   const streak = streakStatus(data);
   const resolvedScene = timeMode === "auto" ? detectRealTimeOfDay() : timeMode;
@@ -239,6 +241,7 @@ export function WorldMap2D({
     const props: WorldSpriteInstance[] = [];
     const lanterns: Array<{ x: number; y: number }> = [];
     const coins: Array<{ x: number; y: number }> = [];
+    const catSpots: Array<{ x: number; y: number }> = [];
     const positionedVisitors: PositionedVisitor[] = [];
 
     // 1. Barraca (Lv 1-2) ou Cabana de Troncos (Lv 3+)
@@ -318,6 +321,52 @@ export function WorldMap2D({
       positionedVisitors.push({ visitor, x: vx, y: vy, w: vw, h: vh });
     });
 
+    // 2c. Gatinhos em pixel art pelo trajeto (rajadinho + preto) — somente no tema de personagem feminino
+    if (userAvatar === "female") {
+      const catH = isMobile ? 38 : 46;
+      const wp0 = waypoints[0] ?? { x: w * 0.45, y: 120 };
+      const wp1 = waypoints[1] ?? { x: wp0.x + 20, y: wp0.y + 120 };
+      const wp2 = waypoints[2] ?? { x: wp1.x - 16, y: wp1.y + 120 };
+
+      // Gato rajadinho acompanhando o início/meio da estrada
+      const tabbyX = isMobile
+        ? Math.min(w - 46, Math.round((wp0.x + wp1.x) * 0.5) + 60)
+        : Math.max(96, Math.round((wp0.x + wp1.x) * 0.5) - 78);
+      const tabbyY = Math.round((wp0.y + wp1.y) * 0.5) + 12;
+      const tabbyW = Math.round(catH * (101 / 140));
+      props.push({
+        key: "catTabby",
+        x: tabbyX,
+        y: tabbyY,
+        w: tabbyW,
+        h: catH,
+        shadowRx: isMobile ? 14 : 17,
+        shadowRy: 5,
+        flipX: isMobile,
+        bobPhase: 0.7,
+      });
+      catSpots.push({ x: tabbyX, y: tabbyY });
+
+      // Gato preto acompanhando o trecho seguinte da estrada (sem sobrepor o poste de lampião)
+      const blackX = isMobile
+        ? Math.max(46, Math.round((wp1.x + wp2.x) * 0.5) - 72)
+        : Math.max(96, Math.round((wp1.x + wp2.x) * 0.5) - 114);
+      const blackY = Math.round((wp1.y + wp2.y) * 0.5) + (isMobile ? 28 : 24);
+      const blackW = Math.round(catH * (109 / 140));
+      props.push({
+        key: "catBlack",
+        x: blackX,
+        y: blackY,
+        w: blackW,
+        h: catH,
+        shadowRx: isMobile ? 14 : 17,
+        shadowRy: 5,
+        flipX: !isMobile,
+        bobPhase: 2.3,
+      });
+      catSpots.push({ x: blackX, y: blackY });
+    }
+
     // Placa + caixote perto do acampamento
     if (!isMobile) {
       props.push({
@@ -382,6 +431,9 @@ export function WorldMap2D({
     const campClearRadius = visitors.length > 0 ? (isMobile ? 128 : 185) : isMobile ? 102 : 155;
     const nearRoadOrCamp = (px: number, py: number) => {
       if (Math.hypot(px - campX, py - (campY + 22)) < campClearRadius) return true;
+      for (const cs of catSpots) {
+        if (Math.hypot(px - cs.x, py - cs.y) < (isMobile ? 64 : 84)) return true;
+      }
       for (const wp of waypoints) {
         const plaqueOffset = wp.labelSide === "right" ? 115 : -115;
         if (Math.hypot(px - wp.x, py - wp.y) < (isMobile ? 86 : 112)) return true;
@@ -631,7 +683,12 @@ export function WorldMap2D({
 
         let dy = 0;
         let scaleY = 1;
-        if (prop.key === "coderAvatar" || prop.key === "coderAvatarFemale") {
+        if (
+          prop.key === "coderAvatar" ||
+          prop.key === "coderAvatarFemale" ||
+          prop.key === "catTabby" ||
+          prop.key === "catBlack"
+        ) {
           dy = Math.sin(tick * 0.07 + (prop.bobPhase ?? 0)) * 1.1;
         } else if (prop.key === "campfire") {
           scaleY = 1 + Math.sin(tick * 0.22) * 0.035;

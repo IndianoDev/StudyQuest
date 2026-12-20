@@ -68,7 +68,7 @@ export function xpToNextLevel(level: number): number {
   return 100 + (level - 1) * 50;
 }
 
-const LEVEL_TITLES: Array<[number, string]> = [
+const LEVEL_TITLES_TECH: Array<[number, string]> = [
   [1, "Aprendiz de Código"],
   [3, "Escudeiro dos Algoritmos"],
   [5, "Construtor de Containers"],
@@ -78,9 +78,25 @@ const LEVEL_TITLES: Array<[number, string]> = [
   [20, "Arquimago Cloud Native"],
 ];
 
-export function levelTitle(level: number): string {
-  let title = LEVEL_TITLES[0][1];
-  for (const [min, t] of LEVEL_TITLES) if (level >= min) title = t;
+const LEVEL_TITLES_CONCURSO: Array<[number, string]> = [
+  [1, "Pagador de Inscrição"],
+  [3, "Caçador de Crase"],
+  [5, "Domador da Regra de 3"],
+  [8, "Fiscal do LIMPE"],
+  [12, "Marombeiro da Lei 9.696"],
+  [15, "Terror da Banca"],
+  [20, "Nomeado no Diário Oficial"],
+];
+
+export function isConcursoCampaign(campaignTitle?: string): boolean {
+  if (!campaignTitle) return false;
+  return /confef|concurso|edital|assistente adm/i.test(campaignTitle);
+}
+
+export function levelTitle(level: number, campaignTitle?: string): string {
+  const table = isConcursoCampaign(campaignTitle) ? LEVEL_TITLES_CONCURSO : LEVEL_TITLES_TECH;
+  let title = table[0][1];
+  for (const [min, t] of table) if (level >= min) title = t;
   return title;
 }
 
@@ -92,7 +108,7 @@ export interface LevelInfo {
   title: string;
 }
 
-export function levelInfo(totalXp: number): LevelInfo {
+export function levelInfo(totalXp: number, campaignTitle?: string): LevelInfo {
   let level = 1;
   let remaining = Math.max(0, totalXp);
   while (remaining >= xpToNextLevel(level)) {
@@ -100,7 +116,13 @@ export function levelInfo(totalXp: number): LevelInfo {
     level++;
   }
   const xpForNext = xpToNextLevel(level);
-  return { level, xpIntoLevel: remaining, xpForNext, progress: remaining / xpForNext, title: levelTitle(level) };
+  return {
+    level,
+    xpIntoLevel: remaining,
+    xpForNext,
+    progress: remaining / xpForNext,
+    title: levelTitle(level, campaignTitle),
+  };
 }
 
 /** Estágio visual do acampamento 2D conforme o nível */

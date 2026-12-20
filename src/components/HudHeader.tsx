@@ -12,60 +12,36 @@ export type TimeMode = "auto" | "day" | "sunset" | "night";
 interface HudHeaderProps {
   activeTab: MainTab;
   onSelectTab: (tab: MainTab) => void;
-  lightMode: boolean;
-  onToggleTheme: () => void;
   onOpenSettings: () => void;
   onOpenAuth?: () => void;
   onSignOut?: () => void;
   cloudConnected: boolean;
   visitorsCount?: number;
   receivedReactionsToday?: number;
-  timeMode?: TimeMode;
-  onCycleTimeMode?: () => void;
   floating?: boolean;
 }
-
-const TIME_LABELS: Record<TimeMode, string> = {
-  auto: "Hora Real",
-  day: "Manhã",
-  sunset: "Entardecer",
-  night: "Noite",
-};
 
 export function HudHeader({
   activeTab,
   onSelectTab,
-  lightMode,
-  onToggleTheme,
   onOpenSettings,
   onOpenAuth,
   onSignOut,
   cloudConnected,
   visitorsCount = 0,
   receivedReactionsToday = 0,
-  timeMode = "auto",
-  onCycleTimeMode,
   floating = false,
 }: HudHeaderProps) {
   const data = useStudyQuestStore((s) => s.data);
   const setCampaignTitle = useStudyQuestStore((s) => s.setCampaignTitle);
-  const toggleProfileAvatar = useStudyQuestStore((s) => s.toggleProfileAvatar);
 
   const [editingTitle, setEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState(data.campaign.title);
 
-  const lvl = levelInfo(data.profile.xp);
+  const lvl = levelInfo(data.profile.xp, data.campaign.title);
   const streak = streakStatus(data);
   const pct = Math.max(4, Math.min(100, Math.round(lvl.progress * 100)));
   const unusedTickets = data.tickets.filter((t) => !t.usedAt).length;
-
-  const isFemale = data.profile.avatar === "female";
-  const avatarSrc = isFemale
-    ? "/assets/map/prop-coder-avatar-female.png"
-    : "/assets/map/prop-coder-avatar.png";
-  const avatarToggleTitle = isFemale
-    ? "Personagem: Dev Feminina — clique para trocar para Dev Masculino"
-    : "Personagem: Dev Masculino — clique para trocar para Dev Feminina";
 
   function submitTitle() {
     setCampaignTitle(draftTitle);
@@ -124,10 +100,11 @@ export function HudHeader({
         </div>
 
         {/* Barra de Nível + XP Arcane Dawn (centro) */}
-        <div className="flex-1 max-w-[260px] min-w-[125px]">
+        <div className="flex-1 max-w-[290px] min-w-[140px]">
           <div className="flex items-baseline justify-between gap-2 text-xs mb-1">
             <span className="font-bold text-[var(--text-primary)] truncate" title={`${data.profile.name} · ${lvl.title}`}>
-              Nv.<span className="font-tabular">{lvl.level}</span>
+              Nv.<span className="font-tabular">{lvl.level}</span> ·{" "}
+              <span className="font-semibold text-[var(--text-secondary)]">{lvl.title}</span>
             </span>
             <span className="font-tabular text-[11px] text-[var(--text-secondary)] shrink-0">
               {lvl.xpIntoLevel.toLocaleString("pt-BR")}/{lvl.xpForNext.toLocaleString("pt-BR")} XP
@@ -214,25 +191,8 @@ export function HudHeader({
             })}
           </nav>
 
-          {/* Trocar Personagem + Visitantes + Clima + Tema + Push/Nuvem + Sair */}
+          {/* Visitantes + Push/Nuvem + Sair (Aparência/Personagem/Tema ficam no botão flutuante à direita) */}
           <div className="flex items-center gap-1 pl-1 border-l border-[var(--glass-border)]">
-            <button
-              type="button"
-              onClick={toggleProfileAvatar}
-              title={avatarToggleTitle}
-              aria-label={avatarToggleTitle}
-              className="h-8 px-1.5 rounded-xl warm-glass-elevated hover:border-amber-300/50 flex items-center gap-1 transition active:scale-[0.97] cursor-pointer"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={avatarSrc}
-                alt=""
-                aria-hidden="true"
-                className="w-5 h-5 object-contain pixel-canvas"
-              />
-              <PixelIcon name="swap" size={24} className="w-3.5 h-3.5 text-amber-300" />
-            </button>
-
             {visitorsCount > 0 && activeTab === "map" && (
               <span
                 title={`${visitorsCount} aventureiro(s) estudando na sua fogueira hoje`}
@@ -242,28 +202,6 @@ export function HudHeader({
                 <span>{visitorsCount}</span>
               </span>
             )}
-
-            {activeTab === "map" && onCycleTimeMode && (
-              <button
-                type="button"
-                onClick={onCycleTimeMode}
-                title={`Ciclo de iluminação 2D: ${TIME_LABELS[timeMode]}`}
-                aria-label={`Alternar iluminação do mapa 2D (${TIME_LABELS[timeMode]})`}
-                className="w-8 h-8 rounded-xl warm-glass-elevated text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center transition cursor-pointer"
-              >
-                <PixelIcon name="weather" size={24} className="w-4 h-4 text-amber-300" />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={lightMode ? "Ativar tema noturno quente" : "Ativar tema claro pergaminho"}
-              title={lightMode ? "Modo Noturno Quente" : "Modo Pergaminho Claro"}
-              className="w-8 h-8 rounded-xl warm-glass-elevated flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
-            >
-              <PixelIcon name={lightMode ? "moon" : "sun"} size={24} className="w-4 h-4" />
-            </button>
 
             <button
               type="button"
@@ -332,34 +270,6 @@ export function HudHeader({
               <PixelAtlasIcon kind={streak.protectedToday ? "shield" : "flame"} size={13} />
               <span className="font-tabular">{streak.count}d</span>
             </div>
-
-            <button
-              type="button"
-              onClick={toggleProfileAvatar}
-              aria-label={avatarToggleTitle}
-              title={avatarToggleTitle}
-              className="w-7 h-7 rounded-lg warm-glass-elevated flex items-center justify-center cursor-pointer active:scale-95 transition"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={avatarSrc}
-                alt=""
-                aria-hidden="true"
-                className="w-5 h-5 object-contain pixel-canvas"
-              />
-            </button>
-
-            {activeTab === "map" && onCycleTimeMode && (
-              <button
-                type="button"
-                onClick={onCycleTimeMode}
-                aria-label={`Alternar clima do mapa 2D (${TIME_LABELS[timeMode]})`}
-                title={`Iluminação: ${TIME_LABELS[timeMode]}`}
-                className="w-7 h-7 rounded-lg warm-glass-elevated flex items-center justify-center cursor-pointer"
-              >
-                <PixelIcon name="weather" size={24} className="w-4 h-4 text-amber-300" />
-              </button>
-            )}
 
             <button
               type="button"

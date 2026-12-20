@@ -392,8 +392,9 @@ export const useStudyQuestStore = create<StudyQuestStore>()(
         });
 
         if (reward.leveledUp) {
+          const campaignTitle = data.campaign.title;
           import("./game").then(({ levelTitle }) => {
-            set({ levelUpModal: { level: reward.newLevel, title: levelTitle(reward.newLevel) } });
+            set({ levelUpModal: { level: reward.newLevel, title: levelTitle(reward.newLevel, campaignTitle) } });
           });
         }
 

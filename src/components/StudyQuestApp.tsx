@@ -18,6 +18,7 @@ import { HudHeader, type MainTab, type TimeMode } from "./HudHeader";
 import { MapQuestDock } from "./MapQuestDock";
 import { OnboardingAuthModal } from "./OnboardingAuthModal";
 import { PixelAvatarCanvas } from "./PixelSprites";
+import { QuickAppearanceMenu } from "./QuickAppearanceMenu";
 import { SettingsSyncModal } from "./SettingsSyncModal";
 import { TavernShopPanel } from "./TavernShopPanel";
 import { TicketsBagPanel } from "./TicketsBagPanel";
@@ -157,11 +158,6 @@ export function StudyQuestApp() {
     const next = !lightMode;
     setLightMode(next);
     window.localStorage.setItem("studyquest_theme", next ? "light" : "dark");
-  }
-
-  function handleCycleTimeMode() {
-    const order: TimeMode[] = ["auto", "day", "sunset", "night"];
-    setTimeMode(order[(order.indexOf(timeMode) + 1) % order.length]);
   }
 
   const spawnParticle = useCallback((text: string) => {
@@ -319,8 +315,6 @@ export function StudyQuestApp() {
                   if (tab === "grimoire") setGrimoireInitialTab("builder");
                   setActiveTab(tab);
                 }}
-                lightMode={lightMode}
-                onToggleTheme={handleToggleTheme}
                 onOpenSettings={() => setSettingsOpen(true)}
                 onOpenAuth={() => {
                   if (isSupabaseConfigured()) {
@@ -334,14 +328,23 @@ export function StudyQuestApp() {
                 cloudConnected={cloudConnected}
                 visitorsCount={visitors.length}
                 receivedReactionsToday={receivedReactionsToday}
-                timeMode={timeMode}
-                onCycleTimeMode={handleCycleTimeMode}
               />
             </div>
           </div>
 
           {/* Container do Mapa 2D começando estritamente abaixo do HUD */}
           <div className="relative flex-1 min-h-0 w-full overflow-hidden">
+            {/* Botão flutuante de Personagem, Tema Claro/Escuro e Iluminação (canto superior direito abaixo do HUD) */}
+            <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-5 z-30">
+              <QuickAppearanceMenu
+                lightMode={lightMode}
+                onToggleTheme={handleToggleTheme}
+                showTimeControl
+                timeMode={timeMode}
+                onSelectTimeMode={setTimeMode}
+              />
+            </div>
+
             <WorldMap2D
               particles={particles}
               timeMode={timeMode}
@@ -365,21 +368,31 @@ export function StudyQuestApp() {
         </div>
       ) : (
         <div className="min-h-[100dvh] pb-24 md:pb-10">
-          <main className="max-w-6xl w-full mx-auto px-3 sm:px-5 pt-safe space-y-4">
+          <main className="max-w-6xl w-full mx-auto px-3 sm:px-5 pt-safe space-y-3">
             <HudHeader
               activeTab={activeTab}
               onSelectTab={(tab) => {
                 if (tab === "grimoire") setGrimoireInitialTab("builder");
                 setActiveTab(tab);
               }}
-              lightMode={lightMode}
-              onToggleTheme={handleToggleTheme}
               onOpenSettings={() => setSettingsOpen(true)}
               onSignOut={handleSignOut}
               cloudConnected={cloudConnected}
               visitorsCount={visitors.length}
               receivedReactionsToday={receivedReactionsToday}
             />
+
+            {/* Botão flutuante de Aparência (Personagem & Tema) alinhado no canto superior direito abaixo do HUD */}
+            <div className="flex justify-end relative z-30">
+              <QuickAppearanceMenu
+                lightMode={lightMode}
+                onToggleTheme={handleToggleTheme}
+                showTimeControl={false}
+                timeMode={timeMode}
+                onSelectTimeMode={setTimeMode}
+              />
+            </div>
+
             {activeTab === "grimoire" && (
               <GrimoirePanel key={grimoireInitialTab} initialSubTab={grimoireInitialTab} />
             )}
