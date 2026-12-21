@@ -11,8 +11,10 @@ import {
   saveSupabaseConfigLocal,
   signInWithGoogle,
   signInWithMagicLink,
+  syncWidgetSnapshot,
 } from "@/lib/supabase";
 import type { AvatarVariant, GameData } from "@/lib/types";
+import { buildScriptableWidgetCode, buildWidgetPayload } from "@/lib/widget";
 import { PixelIcon } from "./ui/icons";
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
@@ -47,7 +49,7 @@ export function SettingsSyncModal({
   const resetAllData = useStudyQuestStore((s) => s.resetAllData);
   const pushToast = useStudyQuestStore((s) => s.pushToast);
 
-  const [tab, setTab] = useState<"push" | "cloud" | "backup">("push");
+  const [tab, setTab] = useState<"push" | "widget" | "cloud" | "backup">("push");
 
   // Push states
   const swSupported = typeof window !== "undefined" && "serviceWorker" in navigator;
@@ -55,6 +57,12 @@ export function SettingsSyncModal({
   const [pushBusy, setPushBusy] = useState(false);
   const [pushTestBusy, setPushTestBusy] = useState(false);
   const [respectShieldTest, setRespectShieldTest] = useState(true);
+
+  // Widget states (Scriptable iOS / KWGT Android)
+  const [widgetToken, setWidgetToken] = useState<string | null>(null);
+  const [widgetBusy, setWidgetBusy] = useState(false);
+  const [widgetError, setWidgetError] = useState<string | null>(null);
+  const [widgetCopied, setWidgetCopied] = useState(false);
 
   // Supabase states
   const existingCfg = getSupabaseConfig();
@@ -355,6 +363,45 @@ export function SettingsSyncModal({
     }
   }
 
+  async function handleGenerateWidget() {
+    setWidgetBusy(true);
+    setWidgetError(null);
+    try {
+      const res = await syncWidgetSnapshot(data);
+      if (res.error || !res.token) {
+        setWidgetError(res.error || "Não foi possível gerar o token do widget.");
+      } else {
+        setWidgetToken(res.token);
+        pushToast({ kind: "reward", title: "Widget sincronizado com a nuvem!" });
+      }
+    } finally {
+      setWidgetBusy(false);
+    }
+  }
+
+  async function handleCopyScriptable() {
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "https://studyquest-five-gamma.vercel.app";
+    const endpoint = widgetToken
+      ? `${origin}/api/widget?token=${encodeURIComponent(widgetToken)}`
+      : `${origin}/api/widget?demo=1`;
+    const script = buildScriptableWidgetCode(endpoint, origin);
+    try {
+      await navigator.clipboard.writeText(script);
+      setWidgetCopied(true);
+      pushToast({
+        kind: "reward",
+        title: "Script do Scriptable copiado!",
+        subtitle: "Cole no app Scriptable no iPhone e adicione o widget na Tela de Início.",
+      });
+      window.setTimeout(() => setWidgetCopied(false), 3000);
+    } catch {
+      pushToast({ kind: "error", title: "Não foi possível copiar automaticamente." });
+    }
+  }
+
+  const widgetPreview = buildWidgetPayload(data);
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 overflow-y-auto">
       <button
@@ -396,6 +443,16 @@ export function SettingsSyncModal({
           >
             <PixelIcon name="bell" size={24} className="w-4 h-4" />
             <span>Push & Guia iPhone</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("widget")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+              tab === "widget" ? "bg-emerald-700 text-white" : "bg-card-elevated text-muted-foreground"
+            }`}
+          >
+            <PixelIcon name="smartphone" size={24} className="w-4 h-4" />
+            <span>Widget iPhone</span>
           </button>
           <button
             type="button"
@@ -753,6 +810,130 @@ export function SettingsSyncModal({
                   Restaurar Backup
                 </button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* ABA 4: WIDGET IPHONE (SCRIPTABLE) & ANDROID (KWGT) */}
+        {tab === "widget" && (
+          <div className="space-y-3.5 text-xs">
+            {/* Prévia ao vivo do Widget */}
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-[#231b14] to-[#120e0b] border border-amber-400/35 text-[#fbf6ee] space-y-2.5 shadow-lg">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold tracking-widest text-amber-400 uppercase">
+                  STUDYQUEST · PRÉVIA DO WIDGET
+                </span>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      widgetPreview.protectedToday
+                        ? "bg-emerald-800/80 text-emerald-100"
+                        : "bg-orange-900/80 text-amber-100"
+                    }`}
+                  >
+                    {widgetPreview.protectedToday ? "Escudo" : "Fogueira"} {widgetPreview.streakCount}d
+                  </span>
+                  <span className="font-mono text-[11px] font-bold text-amber-300">
+                    {widgetPreview.gold} Ouro
+                  </span>
+                </div>
+              </div>
+
+              <div className="text-sm font-extrabold truncate">
+                Nv.{widgetPreview.level} · {widgetPreview.levelTitle}
+              </div>
+
+              <div className="space-y-1">
+                <div className="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+                  <div
+                    className="h-full rounded-full xp-bar-arcane"
+                    style={{ width: `${Math.max(4, widgetPreview.xpPercent)}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between font-mono text-[10px] text-[#c4b5a3]">
+                  <span>
+                    {widgetPreview.xpIntoLevel}/{widgetPreview.xpForNext} XP
+                  </span>
+                  <span className="text-emerald-300">
+                    {widgetPreview.completedLessons}/{widgetPreview.totalLessons} aulas
+                  </span>
+                </div>
+              </div>
+
+              <div className="text-[11px] text-[#dfd2c0] truncate">
+                Próx: {widgetPreview.nextLessonTitle ?? "Trilha concluída!"}
+              </div>
+            </div>
+
+            {/* Ações: Gerar/Sincronizar Token + Copiar Script do Scriptable */}
+            <div className="p-3.5 rounded-xl bg-card-elevated border border-border space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="font-bold">Ativar Widget na Tela de Início (iPhone)</div>
+                  <div className="text-muted-foreground">
+                    {userEmail
+                      ? widgetToken
+                        ? "Token ativo! Seu widget atualiza automaticamente quando você estuda."
+                        : "Clique em Gerar Meu Widget para criar seu link exclusivo da conta."
+                      : "Entre na sua conta (aba Supabase) para vincular o widget aos seus dados."}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={widgetBusy || !userEmail}
+                  onClick={handleGenerateWidget}
+                  className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-45 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <PixelIcon name="sync" size={24} className="w-4 h-4" />
+                  <span>{widgetBusy ? "Gerando..." : widgetToken ? "Atualizar Widget" : "Gerar Meu Widget"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!widgetToken}
+                  onClick={handleCopyScriptable}
+                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-45 text-slate-950 font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <PixelIcon name="clipboard" size={24} className="w-4 h-4" />
+                  <span>{widgetCopied ? "Script Copiado!" : "Copiar Script do Scriptable"}</span>
+                </button>
+              </div>
+
+              {widgetError && (
+                <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300">
+                  {widgetError}
+                </div>
+              )}
+            </div>
+
+            {/* Passo a passo Scriptable no iPhone */}
+            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
+              <div className="font-bold text-emerald-400 flex items-center gap-1.5">
+                <PixelIcon name="smartphone" size={24} className="w-4 h-4" />
+                <span>Como colocar na Tela de Início do iPhone (grátis):</span>
+              </div>
+              <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
+                <li>
+                  Baixe o app gratuito <strong className="text-foreground">Scriptable</strong> na App Store.
+                </li>
+                <li>
+                  Toque em <strong className="text-foreground">Gerar Meu Widget</strong> e depois em{" "}
+                  <strong className="text-foreground">Copiar Script do Scriptable</strong> acima.
+                </li>
+                <li>
+                  Abra o Scriptable, toque em <strong className="text-foreground">+</strong>, cole o código e renomeie
+                  para <strong className="text-foreground">StudyQuest</strong>.
+                </li>
+                <li>
+                  Na Tela de Início do iPhone, segure o fundo → <strong className="text-foreground">+</strong> →
+                  adicione o widget <strong className="text-foreground">Scriptable</strong> (Pequeno ou Médio) → segure o
+                  widget → <strong className="text-foreground">Editar Widget</strong> → selecione{" "}
+                  <strong className="text-foreground">StudyQuest</strong>!
+                </li>
+              </ol>
             </div>
           </div>
         )}

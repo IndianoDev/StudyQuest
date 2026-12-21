@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   campStage,
@@ -100,6 +100,7 @@ function traceSmoothRoad(ctx: CanvasRenderingContext2D, pts: Array<{ x: number; 
 
 interface WorldSpriteInstance {
   key: AssetKey;
+  catId?: string;
   x: number; // centro X da base
   y: number; // Y da base (usado para Y-sorting!)
   w: number;
@@ -108,6 +109,23 @@ interface WorldSpriteInstance {
   shadowRy?: number;
   flipX?: boolean;
   bobPhase?: number;
+}
+
+interface PositionedCat {
+  id: string;
+  label: string;
+  phrase: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface CatHeartBurst {
+  id: string;
+  x: number;
+  y: number;
+  phrase: string;
 }
 
 interface PositionedVisitor {
@@ -169,6 +187,23 @@ export function WorldMap2D({
   const [assetsReady, setAssetsReady] = useState(0);
   const [viewportSize, setViewportSize] = useState({ w: 1120, h: 720 });
   const [selectedVisitorId, setSelectedVisitorId] = useState<string | null>(null);
+  const [catBursts, setCatBursts] = useState<CatHeartBurst[]>([]);
+  const catHappyFramesRef = useRef<Record<string, number>>({});
+  const burstSeqRef = useRef(0);
+
+  const handlePetCat = useCallback((cat: PositionedCat) => {
+    // 56 frames (~930ms a 60fps) de animação feliz no canvas
+    catHappyFramesRef.current[cat.id] = 56;
+    burstSeqRef.current += 1;
+    const burstId = `${cat.id}-${burstSeqRef.current}`;
+    setCatBursts((prev) => [
+      ...prev.slice(-6),
+      { id: burstId, x: cat.x, y: cat.y - cat.h, phrase: cat.phrase },
+    ]);
+    window.setTimeout(() => {
+      setCatBursts((prev) => prev.filter((b) => b.id !== burstId));
+    }, 1250);
+  }, []);
 
   const regions = data.campaign.regions;
   const doneSet = useMemo(() => completedLessonIds(data.logs), [data.logs]);
@@ -243,6 +278,7 @@ export function WorldMap2D({
     const lanterns: Array<{ x: number; y: number }> = [];
     const coins: Array<{ x: number; y: number }> = [];
     const catSpots: Array<{ x: number; y: number }> = [];
+    const positionedCats: PositionedCat[] = [];
     const positionedVisitors: PositionedVisitor[] = [];
 
     // 1. Barraca (Lv 1-2) ou Cabana de Troncos (Lv 3+)
@@ -335,11 +371,13 @@ export function WorldMap2D({
         ? Math.min(w - 46, Math.round((wp0.x + wp1.x) * 0.5) + 60)
         : Math.max(96, Math.round((wp0.x + wp1.x) * 0.5) - 82);
       const tabbyY = Math.round((wp0.y + wp1.y) * 0.5) + 14;
+      const tabbyW = Math.round(catH * (158 / 220));
       props.push({
         key: "catTabby",
+        catId: "cat-tabby",
         x: tabbyX,
         y: tabbyY,
-        w: Math.round(catH * (158 / 220)),
+        w: tabbyW,
         h: catH,
         shadowRx: isMobile ? 15 : 19,
         shadowRy: 6,
@@ -347,17 +385,28 @@ export function WorldMap2D({
         bobPhase: 0.7,
       });
       catSpots.push({ x: tabbyX, y: tabbyY });
+      positionedCats.push({
+        id: "cat-tabby",
+        label: "Fazer carinho no gato rajadinho",
+        phrase: "miau!",
+        x: tabbyX,
+        y: tabbyY,
+        w: tabbyW,
+        h: catH,
+      });
 
       // 2) Gato preto acompanhando o trecho seguinte (livre do poste de lampião)
       const blackX = isMobile
         ? Math.max(44, Math.round((wp1.x + wp2.x) * 0.5) - 106)
         : Math.max(96, Math.round((wp1.x + wp2.x) * 0.5) - 156);
       const blackY = Math.round((wp1.y + wp2.y) * 0.5) + (isMobile ? 22 : 24);
+      const blackW = Math.round(catH * (171 / 220));
       props.push({
         key: "catBlack",
+        catId: "cat-black",
         x: blackX,
         y: blackY,
-        w: Math.round(catH * (171 / 220)),
+        w: blackW,
         h: catH,
         shadowRx: isMobile ? 15 : 19,
         shadowRy: 6,
@@ -365,17 +414,28 @@ export function WorldMap2D({
         bobPhase: 2.3,
       });
       catSpots.push({ x: blackX, y: blackY });
+      positionedCats.push({
+        id: "cat-black",
+        label: "Fazer carinho no gato preto",
+        phrase: "ronrom~",
+        x: blackX,
+        y: blackY,
+        w: blackW,
+        h: catH,
+      });
 
       // 3) Gato rajado cinza acompanhando o trecho médio da estrada
       const grayX = isMobile
         ? Math.min(w - 46, Math.round((wp2.x + wp3.x) * 0.5) + 62)
         : Math.max(96, Math.round((wp2.x + wp3.x) * 0.5) - 96);
       const grayY = Math.round((wp2.y + wp3.y) * 0.5) + (isMobile ? 22 : 18);
+      const grayW = Math.round(catH * (164 / 220));
       props.push({
         key: "catGrayTabby",
+        catId: "cat-gray",
         x: grayX,
         y: grayY,
-        w: Math.round(catH * (164 / 220)),
+        w: grayW,
         h: catH,
         shadowRx: isMobile ? 15 : 19,
         shadowRy: 6,
@@ -383,6 +443,15 @@ export function WorldMap2D({
         bobPhase: 3.9,
       });
       catSpots.push({ x: grayX, y: grayY });
+      positionedCats.push({
+        id: "cat-gray",
+        label: "Fazer carinho no gato rajado cinza",
+        phrase: "purr~",
+        x: grayX,
+        y: grayY,
+        w: grayW,
+        h: catH,
+      });
     }
 
     // Placa + caixote perto do acampamento
@@ -510,7 +579,7 @@ export function WorldMap2D({
     // Painter's algorithm Y-sort
     props.sort((a, b) => a.y - b.y);
 
-    return { props, lanterns, coins, fireX, fireY, campX, campY, positionedVisitors };
+    return { props, lanterns, coins, fireX, fireY, campX, campY, positionedVisitors, positionedCats };
   }, [worldWidth, worldHeight, waypoints, isMobile, stage, userAvatar, visitors]);
 
   const latestRef = useRef({
@@ -710,7 +779,9 @@ export function WorldMap2D({
         }
 
         let dy = 0;
+        let scaleX = 1;
         let scaleY = 1;
+        let happyGlow = 0;
         if (
           prop.key === "coderAvatar" ||
           prop.key === "coderAvatarFemale" ||
@@ -723,7 +794,36 @@ export function WorldMap2D({
           scaleY = 1 + Math.sin(tick * 0.22) * 0.035;
         }
 
-        const drawW = prop.w;
+        // Animação feliz do gatinho ao receber carinho (2 pulinhos + squash/stretch + brilho rosado)
+        if (prop.catId) {
+          const framesLeft = catHappyFramesRef.current[prop.catId] ?? 0;
+          if (framesLeft > 0) {
+            catHappyFramesRef.current[prop.catId] = framesLeft - 1;
+            const progress = 1 - framesLeft / 56; // 0..1
+            happyGlow = Math.sin(progress * Math.PI);
+            if (!reducedMotion) {
+              const hop = Math.abs(Math.sin(progress * Math.PI * 2));
+              dy -= hop * 11;
+              scaleX = 1 + (0.5 - hop) * 0.14;
+              scaleY = 1 + (hop - 0.5) * 0.16;
+            }
+          }
+        }
+
+        if (happyGlow > 0.02) {
+          ctx.save();
+          const hg = ctx.createRadialGradient(prop.x, prop.y - prop.h * 0.45, 4, prop.x, prop.y - prop.h * 0.45, prop.w * 0.95);
+          hg.addColorStop(0, `rgba(251, 113, 133, ${0.42 * happyGlow})`);
+          hg.addColorStop(0.6, `rgba(253, 224, 71, ${0.22 * happyGlow})`);
+          hg.addColorStop(1, "rgba(251, 113, 133, 0)");
+          ctx.fillStyle = hg;
+          ctx.beginPath();
+          ctx.arc(prop.x, prop.y - prop.h * 0.45, prop.w * 0.95, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const drawW = Math.round(prop.w * scaleX);
         const drawH = Math.round(prop.h * scaleY);
         const drawX = Math.round(prop.x - drawW / 2);
         const drawY = Math.round(prop.y - drawH + dy);
@@ -959,6 +1059,45 @@ export function WorldMap2D({
           aria-label={mapAccessibleDescription}
           className="block w-full h-full pixel-canvas"
         />
+
+        {/* Camada Interativa: Gatinhos clicáveis (carinho + coração flutuante) */}
+        {sceneLayout.positionedCats.length > 0 && (
+          <div className="absolute inset-0 pointer-events-none z-20">
+            {sceneLayout.positionedCats.map((cat) => (
+              <div
+                key={cat.id}
+                style={{ left: `${cat.x}px`, top: `${cat.y - cat.h / 2}px` }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-auto"
+              >
+                <button
+                  type="button"
+                  onClick={() => handlePetCat(cat)}
+                  aria-label={cat.label}
+                  title={cat.label}
+                  style={{ width: `${Math.max(46, cat.w + 12)}px`, height: `${Math.max(46, cat.h + 8)}px` }}
+                  className="rounded-2xl transition hover:bg-rose-300/15 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 cursor-pointer"
+                />
+              </div>
+            ))}
+
+            {catBursts.map((burst) => (
+              <div
+                key={burst.id}
+                style={{ left: `${burst.x}px`, top: `${burst.y}px` }}
+                className="animate-cat-heart absolute pointer-events-none z-30 flex flex-col items-center gap-0.5"
+              >
+                <div className="flex items-center gap-0.5 drop-shadow-[0_2px_6px_rgba(244,63,94,0.8)]">
+                  <PixelIcon name="heart" size={24} className="w-6 h-6 text-rose-400" />
+                  <PixelIcon name="heart" size={24} className="w-3.5 h-3.5 text-pink-300 -mt-3" />
+                  <PixelIcon name="sparkles" size={24} className="w-3.5 h-3.5 text-amber-300 -mt-1" />
+                </div>
+                <span className="px-2 py-0.5 rounded-full warm-glass-chip border-rose-300/60 text-[10px] font-extrabold text-rose-100 whitespace-nowrap leading-none shadow-md">
+                  {burst.phrase}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Camada Interativa: Visitantes da Fogueira Comunitária */}
         <div className="absolute inset-0 pointer-events-none">

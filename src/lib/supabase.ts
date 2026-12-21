@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { levelInfo, streakStatus, toDateKey } from "./game";
 import { normalizeGameData } from "./seed";
 import type { AvatarVariant, CampfireVisitor, DateKey, GameData } from "./types";
+import { buildWidgetPayload } from "./widget";
 
 const LOCAL_CFG_KEY = "studyquest_supabase_cfg_v1";
 
@@ -157,7 +158,7 @@ export async function pushCloudGameData(
   if (error) return { ok: false, error: error.message };
 
   // Atualiza resumo público seguro para a Fogueira Comunitária (sem e-mail, cursos ou notas)
-  const lvl = levelInfo(gameData.profile.xp).level;
+  const lvl = levelInfo(gameData.profile.xp, gameData.campaign.title).level;
   const streak = streakStatus(gameData);
   await supabase
     .from("public_profiles")
@@ -178,7 +179,73 @@ export async function pushCloudGameData(
       () => {},
     );
 
+  // Atualiza silenciosamente o snapshot do Widget (se a tabela já existir no Supabase)
+  syncWidgetSnapshot(gameData).catch(() => {});
+
   return { ok: true };
+}
+
+function generateWidgetToken(): string {
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `sq_${hex}`;
+}
+
+/** Cria ou atualiza o snapshot do Widget iPhone/Android (Scriptable/KWGT) para o usuário logado */
+export async function syncWidgetSnapshot(
+  gameData: GameData,
+  friendsStudyingToday?: number,
+): Promise<{ token?: string; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { error: "Supabase ainda não configurado." };
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Faça login na nuvem primeiro para ativar o widget." };
+
+  let friendsCount = friendsStudyingToday;
+  if (typeof friendsCount !== "number") {
+    const { count } = await supabase
+      .from("public_profiles")
+      .select("user_id", { count: "exact", head: true })
+      .eq("last_study_date", toDateKey())
+      .neq("user_id", user.id);
+    friendsCount = count ?? 0;
+  }
+
+  const { data: existing, error: selErr } = await supabase
+    .from("widget_snapshots")
+    .select("token")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (selErr) {
+    return {
+      error: "Execute o bloco de SQL do Widget no SQL Editor do Supabase (ver supabase/schema.sql).",
+    };
+  }
+
+  const token = (existing?.token as string | undefined) || generateWidgetToken();
+  const payload = buildWidgetPayload(gameData, friendsCount);
+
+  const { error: upErr } = await supabase.from("widget_snapshots").upsert(
+    {
+      user_id: user.id,
+      token,
+      payload,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" },
+  );
+
+  if (upErr) return { error: upErr.message };
+  return { token };
 }
 
 interface PublicProfileRow {

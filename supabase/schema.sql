@@ -110,3 +110,49 @@ create index if not exists idx_public_profiles_last_study
 
 create index if not exists idx_campfire_reactions_target_date
   on public.campfire_reactions (to_user_id, date_key);
+
+-- ---------------------------------------------------------------------------
+-- Widget para iPhone (Scriptable) / Android (KWGT) — snapshot por token secreto
+-- ---------------------------------------------------------------------------
+create table if not exists public.widget_snapshots (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  token text unique not null,
+  payload jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.widget_snapshots enable row level security;
+
+drop policy if exists "Usuário lê seu próprio widget" on public.widget_snapshots;
+create policy "Usuário lê seu próprio widget"
+  on public.widget_snapshots for select
+  to authenticated
+  using (auth.uid() = user_id);
+
+drop policy if exists "Usuário cria seu próprio widget" on public.widget_snapshots;
+create policy "Usuário cria seu próprio widget"
+  on public.widget_snapshots for insert
+  to authenticated
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Usuário atualiza seu próprio widget" on public.widget_snapshots;
+create policy "Usuário atualiza seu próprio widget"
+  on public.widget_snapshots for update
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- Leitura segura somente pelo token exato (sem expor lista de usuários nem dados privados)
+create or replace function public.get_widget_snapshot(p_token text)
+returns jsonb
+language sql
+security definer
+set search_path = public
+as $$
+  select payload
+  from public.widget_snapshots
+  where token = p_token
+  limit 1;
+$$;
+
+grant execute on function public.get_widget_snapshot(text) to anon, authenticated;

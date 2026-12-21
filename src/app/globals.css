@@ -257,8 +257,32 @@ html.light :focus-visible {
   animation: floatReward 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes catHeartFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -75%) scale(0.55);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -115%) scale(1.18);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(-50%, -165%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -205%) scale(0.88);
+  }
+}
+
+.animate-cat-heart {
+  animation: catHeartFloat 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-reward {
+  .animate-float-reward,
+  .animate-cat-heart {
     animation-duration: 0.01ms !important;
   }
   * {

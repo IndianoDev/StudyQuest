@@ -43,6 +43,7 @@ import { Gear } from "pixelarticons/react/Gear.js";
 import { Gift } from "pixelarticons/react/Gift.js";
 import { GitBranch } from "pixelarticons/react/GitBranch.js";
 import { Globe } from "pixelarticons/react/Globe.js";
+import { Heart } from "pixelarticons/react/Heart.js";
 import { Home } from "pixelarticons/react/Home.js";
 import { Link } from "pixelarticons/react/Link.js";
 import { Lock } from "pixelarticons/react/Lock.js";
@@ -144,6 +145,7 @@ export const ICONS = {
   mail: Mail,
   user: User,
   code: Code,
+  heart: Heart,
   home: Home,
   list: Bulletlist,
   play: Play,
