@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 const DEMO_WIDGET = {
   displayName: "Juan",
   avatar: "female",
+  campStage: "cabin",
   campaignTitle: "CONFEF 2026 — Assistente Administrativo",
   level: 3,
   levelTitle: "Caçador de Crase",
@@ -15,6 +16,22 @@ const DEMO_WIDGET = {
   protectedToday: false,
   nextRegionTitle: "Língua Portuguesa",
   nextLessonTitle: "4.4 Regência verbal e nominal + uso da crase",
+  nextLessonPlatform: "DOCS",
+  currentLesson: {
+    title: "4.4 Regência verbal e nominal + uso da crase",
+    platform: "DOCS",
+  },
+  nextReward: {
+    title: "Dia Livre + Escudo de Fogueira",
+    cost: 300,
+    missing: 90,
+  },
+  upcomingStops: [
+    { title: "1. Vila Digital", topic: "Noções de Informática", completed: 11, total: 11, isComplete: true, isCurrent: false },
+    { title: "2. Bosque das Palavras", topic: "Língua Portuguesa", completed: 3, total: 13, isComplete: false, isCurrent: true },
+    { title: "3. Ponte da Lógica", topic: "Raciocínio Lógico", completed: 0, total: 12, isComplete: false, isCurrent: false },
+    { title: "4. Portal Público", topic: "Ética & Legislação", completed: 0, total: 9, isComplete: false, isCurrent: false },
+  ],
   completedLessons: 14,
   totalLessons: 74,
   friendsStudyingToday: 2,
@@ -35,7 +52,7 @@ export async function GET(request: Request) {
     return Response.json({ ok: true, demo: true, widget: DEMO_WIDGET }, { headers: cacheHeaders });
   }
 
-  if (!token || !/^sq_[a-zA-Z0-9_-]{12,64}$/.test(token)) {
+  if (!token || !/^([a-f0-9]{64}|sq_[a-zA-Z0-9_-]{12,64})$/i.test(token)) {
     return Response.json(
       { ok: false, error: "Token de widget inválido ou ausente." },
       { status: 400, headers: cacheHeaders },

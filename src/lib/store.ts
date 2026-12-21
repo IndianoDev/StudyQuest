@@ -398,6 +398,11 @@ export const useStudyQuestStore = create<StudyQuestStore>()(
           });
         }
 
+        // Grava snapshot do Widget imediatamente ao concluir aula (sem bloquear UI)
+        import("./supabase").then(({ syncWidgetSnapshot }) => {
+          syncWidgetSnapshot(data).catch(() => {});
+        });
+
         return reward;
       },
 
@@ -687,6 +692,10 @@ export const useStudyQuestStore = create<StudyQuestStore>()(
           title: `Ticket resgatado: ${res.ticket.title}`,
           subtitle: "Disponível na sua Mochila para usar quando quiser!",
         });
+        // Grava snapshot do Widget imediatamente ao comprar na Taverna
+        import("./supabase").then(({ syncWidgetSnapshot }) => {
+          syncWidgetSnapshot(res.data).catch(() => {});
+        });
         return { ok: true, ticket: res.ticket };
       },
 
@@ -728,6 +737,10 @@ export const useStudyQuestStore = create<StudyQuestStore>()(
           return { ok: false, error: res.error };
         }
         set({ data: res.data });
+        // Grava snapshot do Widget imediatamente ao ativar ticket/escudo
+        import("./supabase").then(({ syncWidgetSnapshot }) => {
+          syncWidgetSnapshot(res.data).catch(() => {});
+        });
         if (ticket?.special === "shield") {
           get().pushToast({
             kind: "shield",

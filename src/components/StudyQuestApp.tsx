@@ -11,6 +11,7 @@ import {
   pullCloudGameData,
   pushCloudGameData,
   sendCampfireReaction,
+  syncWidgetSnapshot,
 } from "@/lib/supabase";
 import type { CampfireVisitor } from "@/lib/types";
 import { GrimoirePanel } from "./GrimoirePanel";
@@ -93,20 +94,23 @@ export function StudyQuestApp() {
       setCloudConnected(true);
       const pulled = await pullCloudGameData();
       if (!active) return;
+      let latestForWidget = useStudyQuestStore.getState().data;
       if (pulled.data) {
         const remoteTs = new Date(pulled.data.updatedAt || pulled.updatedAt || 0).getTime();
-        const localTs = new Date(useStudyQuestStore.getState().data.updatedAt || 0).getTime();
+        const localTs = new Date(latestForWidget.updatedAt || 0).getTime();
         if (remoteTs > localTs) {
           replaceGameData(pulled.data);
+          latestForWidget = pulled.data;
         }
       } else {
         // Primeira conta nova na nuvem: se o usuário já concluiu onboarding local, sobe para nuvem
-        const local = useStudyQuestStore.getState().data;
-        if (local.settings.onboardingDone) {
-          pushCloudGameData(local).catch(() => {});
+        if (latestForWidget.settings.onboardingDone) {
+          pushCloudGameData(latestForWidget).catch(() => {});
         }
       }
 
+      // Garante upsert do snapshot do Widget ao abrir o app (atualiza status do dia / fogueira / próxima aula)
+      syncWidgetSnapshot(latestForWidget).catch(() => {});
       refreshCampfire().catch(() => {});
     }
 

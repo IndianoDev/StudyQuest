@@ -185,21 +185,48 @@ export async function pushCloudGameData(
   return { ok: true };
 }
 
-function generateWidgetToken(): string {
-  const bytes = new Uint8Array(16);
+/** Gera token criptograficamente seguro de 32 bytes aleatórios em hexadecimal (64 caracteres) */
+export function generateWidgetToken(): string {
+  const bytes = new Uint8Array(32);
   if (typeof crypto !== "undefined" && crypto.getRandomValues) {
     crypto.getRandomValues(bytes);
   } else {
     for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
   }
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  return `sq_${hex}`;
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Cria ou atualiza o snapshot do Widget iPhone/Android (Scriptable/KWGT) para o usuário logado */
+/** Busca o token atual do widget do usuário autenticado sem criar um novo */
+export async function getWidgetToken(): Promise<{ token?: string; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return { error: "Supabase ainda não configurado." };
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return {};
+
+  const { data, error } = await supabase
+    .from("widget_snapshots")
+    .select("token")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    return {
+      error: "Execute o bloco de SQL do Widget no SQL Editor do Supabase (ver supabase/schema.sql).",
+    };
+  }
+  return { token: (data?.token as string | undefined) ?? undefined };
+}
+
+/**
+ * Cria ou atualiza o snapshot do Widget iPhone/Android em `widget_snapshots`.
+ * Passe `forceNewToken = true` para gerar um novo token de 32 bytes e invalidar o anterior.
+ */
 export async function syncWidgetSnapshot(
   gameData: GameData,
-  friendsStudyingToday?: number,
+  options?: { friendsStudyingToday?: number; forceNewToken?: boolean },
 ): Promise<{ token?: string; error?: string }> {
   const supabase = getSupabaseClient();
   if (!supabase) return { error: "Supabase ainda não configurado." };
@@ -209,7 +236,7 @@ export async function syncWidgetSnapshot(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Faça login na nuvem primeiro para ativar o widget." };
 
-  let friendsCount = friendsStudyingToday;
+  let friendsCount = options?.friendsStudyingToday;
   if (typeof friendsCount !== "number") {
     const { count } = await supabase
       .from("public_profiles")
@@ -219,19 +246,26 @@ export async function syncWidgetSnapshot(
     friendsCount = count ?? 0;
   }
 
-  const { data: existing, error: selErr } = await supabase
-    .from("widget_snapshots")
-    .select("token")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  let token: string | undefined;
+  if (!options?.forceNewToken) {
+    const { data: existing, error: selErr } = await supabase
+      .from("widget_snapshots")
+      .select("token")
+      .eq("user_id", user.id)
+      .maybeSingle();
 
-  if (selErr) {
-    return {
-      error: "Execute o bloco de SQL do Widget no SQL Editor do Supabase (ver supabase/schema.sql).",
-    };
+    if (selErr) {
+      return {
+        error: "Execute o bloco de SQL do Widget no SQL Editor do Supabase (ver supabase/schema.sql).",
+      };
+    }
+    token = existing?.token as string | undefined;
   }
 
-  const token = (existing?.token as string | undefined) || generateWidgetToken();
+  if (!token) {
+    token = generateWidgetToken();
+  }
+
   const payload = buildWidgetPayload(gameData, friendsCount);
 
   const { error: upErr } = await supabase.from("widget_snapshots").upsert(
@@ -239,7 +273,7 @@ export async function syncWidgetSnapshot(
       user_id: user.id,
       token,
       payload,
-      updated_at: new Date().toISOString(),
+      updated_at: payload.updatedAt,
     },
     { onConflict: "user_id" },
   );
